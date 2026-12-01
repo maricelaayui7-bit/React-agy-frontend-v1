@@ -1,15 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Server, CheckCircle2, XCircle, RefreshCw, Database, ShieldCheck } from 'lucide-react';
 import { authApi } from '../../api/auth.api';
 import type { BackendHealth } from '../../types';
-import {
-  Server,
-  CheckCircle2,
-  XCircle,
-  RefreshCw,
-  Database,
-  ShieldCheck,
-  ArrowRight,
-} from 'lucide-react';
+import { ArchitectureCard } from './ArchitectureCard';
+import { WizardNavigation } from './WizardNavigation';
 
 interface Step1Props {
   onNext: () => void;
@@ -20,7 +14,7 @@ export const WizardStep1Health: React.FC<Step1Props> = ({ onNext }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [responseTime, setResponseTime] = useState<number | null>(null);
 
-  const checkBackend = async () => {
+  const checkBackend = useCallback(async () => {
     setLoading(true);
     const start = performance.now();
     try {
@@ -34,10 +28,29 @@ export const WizardStep1Health: React.FC<Step1Props> = ({ onNext }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    checkBackend();
+    let active = true;
+    const start = performance.now();
+    authApi
+      .checkHealth()
+      .then((data) => {
+        if (!active) return;
+        setHealth(data);
+        setResponseTime(Math.round(performance.now() - start));
+      })
+      .catch(() => {
+        if (!active) return;
+        setHealth({ status: 'DOWN' });
+        setResponseTime(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const isUp = health?.status === 'UP';
@@ -68,7 +81,6 @@ export const WizardStep1Health: React.FC<Step1Props> = ({ onNext }) => {
           </button>
         </div>
 
-        {/* Status Banner */}
         <div className="mt-6">
           {loading ? (
             <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
@@ -105,61 +117,34 @@ export const WizardStep1Health: React.FC<Step1Props> = ({ onNext }) => {
           )}
         </div>
 
-        {/* Architecture Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-400 flex items-center justify-center mb-3">
-              <Server className="w-4 h-4" />
-            </div>
-            <h4 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Servidor Spring Boot 4</h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Java 25 con Spring WebMvc, Actuator y dev proxy configurado en Vite.
-            </p>
-            <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 font-mono bg-white dark:bg-slate-800 px-2 py-1 rounded border border-slate-200 dark:border-slate-700">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              localhost:8080
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850">
-            <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-400 flex items-center justify-center mb-3">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <h4 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Seguridad & Cookies</h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Spring Security 7.1 + JWT emitido en HttpOnly Cookie con flag SameSite=Lax.
-            </p>
-            <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 font-mono bg-white dark:bg-slate-800 px-2 py-1 rounded border border-slate-200 dark:border-slate-700">
-              <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
-              Cookie: token (HttpOnly)
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850">
-            <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mb-3">
-              <Database className="w-4 h-4" />
-            </div>
-            <h4 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Base de Datos H2</h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              En memoria (`testdb`) con 10 clientes de muestra precargados desde `import.sql`.
-            </p>
-            <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 font-mono bg-white dark:bg-slate-800 px-2 py-1 rounded border border-slate-200 dark:border-slate-700">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              /h2-console
-            </div>
-          </div>
+          <ArchitectureCard
+            icon={Server}
+            iconBgClass="bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-400"
+            title="Servidor Spring Boot 4"
+            description="Java 25 con Spring WebMvc, Actuator y dev proxy configurado en Vite."
+            dotColorClass="bg-emerald-500"
+            badgeText="localhost:8080"
+          />
+          <ArchitectureCard
+            icon={ShieldCheck}
+            iconBgClass="bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-400"
+            title="Seguridad & Cookies"
+            description="Spring Security 7.1 + JWT emitido en HttpOnly Cookie con flag SameSite=Lax."
+            dotColorClass="bg-indigo-500"
+            badgeText="Cookie: token (HttpOnly)"
+          />
+          <ArchitectureCard
+            icon={Database}
+            iconBgClass="bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400"
+            title="Base de Datos H2"
+            description="En memoria (`testdb`) con 10 clientes de muestra precargados desde `import.sql`."
+            dotColorClass="bg-emerald-500"
+            badgeText="/h2-console"
+          />
         </div>
 
-        {/* Footer actions */}
-        <div className="flex items-center justify-end mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
-          <button
-            onClick={onNext}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white font-medium text-sm rounded-xl shadow-sm hover:shadow transition-all cursor-pointer"
-          >
-            <span>Continuar al Paso 2: Autenticación</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+        <WizardNavigation onNext={onNext} nextLabel="Continuar al Paso 2: Autenticación" />
       </div>
     </div>
   );

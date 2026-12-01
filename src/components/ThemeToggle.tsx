@@ -1,9 +1,9 @@
 import React from 'react';
-import { useTheme } from '../../context/ThemeContext';
+import { useThemeStore } from '../stores/useThemeStore';
 import { Sun, Moon } from 'lucide-react';
 
 export const ThemeToggle: React.FC = () => {
-  const { toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useThemeStore();
 
   return (
     <button

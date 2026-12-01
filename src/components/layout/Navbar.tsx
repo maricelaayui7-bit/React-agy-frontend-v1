@@ -1,19 +1,18 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { ThemeToggle } from '../common/ThemeToggle';
+import { useAuthStore } from '../../stores/useAuthStore';
+import { ThemeToggle } from '../ThemeToggle';
+import { NavbarUserMenu } from './NavbarUserMenu';
 import {
   Wand2,
   Users,
   UserCheck,
-  LogOut,
-  LogIn,
   Server,
   Layers,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
-  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAuthStore();
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs transition-colors duration-200">
@@ -102,52 +101,8 @@ export const Navbar: React.FC = () => {
 
           {/* Theme switch & User profile & Auth button */}
           <div className="flex items-center gap-3">
-            {/* Dark / Light Mode Switch */}
             <ThemeToggle />
-
-            {isAuthenticated && user ? (
-              <div className="flex items-center gap-3">
-                <div className="hidden sm:flex flex-col items-end">
-                  <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{user.name}</span>
-                  <div className="flex items-center gap-1 mt-0.5">
-                    {user.roles?.map((role) => (
-                      <span
-                        key={role}
-                        className={`text-[10px] px-1.5 py-0.2 rounded font-medium ${
-                          role === 'ROLE_ADMIN'
-                            ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
-                        }`}
-                      >
-                        {role.replace('ROLE_', '')}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold flex items-center justify-center border border-indigo-200 dark:border-indigo-800">
-                  {user.name.charAt(0).toUpperCase()}
-                </div>
-
-                <button
-                  onClick={() => logout()}
-                  title="Cerrar sesión"
-                  className="p-2 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <NavLink
-                  to="/login"
-                  className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white rounded-lg transition-all shadow-xs"
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>Iniciar Sesión</span>
-                </NavLink>
-              </div>
-            )}
+            <NavbarUserMenu user={user} isAuthenticated={isAuthenticated} onLogout={logout} />
           </div>
         </div>
       </div>

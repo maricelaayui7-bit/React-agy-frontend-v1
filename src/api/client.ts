@@ -19,6 +19,12 @@ export const actuatorClient = axios.create({
 export function extractErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const axiosErr = error as AxiosError<ApiErrorResponse>;
+    const fieldErrors = axiosErr.response?.data?.errors;
+    if (fieldErrors && Object.keys(fieldErrors).length > 0) {
+      return Object.entries(fieldErrors)
+        .map(([field, msg]) => `${field}: ${msg}`)
+        .join(' · ');
+    }
     if (axiosErr.response?.data?.message) {
       return axiosErr.response.data.message;
     }

@@ -1,16 +1,9 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import {
-  Users,
-  UserCheck,
-  ShieldCheck,
-  ArrowLeft,
-  ExternalLink,
-  Code2,
-  Sparkles,
-  Server,
-} from 'lucide-react';
+import { Users, UserCheck, ShieldCheck, ExternalLink, Code2, Sparkles, Server } from 'lucide-react';
+import { useAuthStore } from '../../stores/useAuthStore';
+import { SummaryStatusCard } from './SummaryStatusCard';
+import { WizardNavigation } from './WizardNavigation';
 
 interface Step5Props {
   onPrev: () => void;
@@ -18,7 +11,7 @@ interface Step5Props {
 }
 
 export const WizardStep5Summary: React.FC<Step5Props> = ({ onPrev, onRestart }) => {
-  const { user, isAuthenticated, isAdmin } = useAuth();
+  const { user, isAuthenticated, isAdmin } = useAuthStore();
 
   return (
     <div className="space-y-6">
@@ -44,7 +37,6 @@ export const WizardStep5Summary: React.FC<Step5Props> = ({ onPrev, onRestart }) 
           </button>
         </div>
 
-        {/* Completion Header Banner */}
         <div className="mt-6 p-6 rounded-2xl bg-gradient-to-r from-indigo-500 via-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-100 dark:shadow-none">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
@@ -53,49 +45,32 @@ export const WizardStep5Summary: React.FC<Step5Props> = ({ onPrev, onRestart }) 
             <h3 className="text-lg font-bold">¡Frontend React 19 + Spring Boot 4 Operativo!</h3>
           </div>
           <p className="text-xs sm:text-sm text-indigo-100 max-w-2xl leading-relaxed">
-            Has completado el recorrido asistido. El cliente React cuenta con arquitectura en capas, tipos TypeScript sincronizados con los DTOs de Spring Boot, seguridad por cookies HttpOnly y diseño profesional con Tailwind CSS.
+            Has completado el recorrido asistido. El cliente React cuenta con arquitectura en capas, stores con Zustand, validación con Zod sincronizada con los DTOs de Spring Boot, seguridad por cookies HttpOnly y diseño profesional con Tailwind CSS.
           </p>
         </div>
 
-        {/* Status Highlights */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Sesión Actual</span>
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            </div>
-            <p className="font-bold text-slate-900 dark:text-white text-sm">
-              {isAuthenticated ? user?.name : 'Sin Sesión'}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {isAuthenticated ? user?.email : 'Inicia sesión para interactuar'}
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Nivel de Acceso (RBAC)</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            </div>
-            <p className="font-bold text-slate-900 dark:text-white text-sm">
-              {isAdmin ? 'ADMIN (Acceso Total)' : isAuthenticated ? 'USER (Solo Lectura)' : 'Público'}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Control de rutas y botones activos
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Transporte Seguro</span>
-              <Server className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-            </div>
-            <p className="font-bold text-slate-900 dark:text-white text-sm">Cookies HttpOnly</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">SameSite=Lax & withCredentials</p>
-          </div>
+          <SummaryStatusCard
+            label="Sesión Actual"
+            value={isAuthenticated ? user?.name || 'Autenticado' : 'Sin Sesión'}
+            subtext={isAuthenticated ? user?.email || '' : 'Inicia sesión para interactuar'}
+            icon={ShieldCheck}
+            iconClass="text-emerald-600 dark:text-emerald-400"
+          />
+          <SummaryStatusCard
+            label="Nivel de Acceso (RBAC)"
+            value={isAdmin ? 'ADMIN (Acceso Total)' : isAuthenticated ? 'USER (Solo Lectura)' : 'Público'}
+            subtext="Control de rutas y botones activos"
+            showOnlineDot
+          />
+          <SummaryStatusCard
+            label="Transporte Seguro"
+            value="Cookies HttpOnly"
+            subtext="SameSite=Lax & withCredentials"
+            icon={Server}
+          />
         </div>
 
-        {/* Transition to Full Application Views */}
         <div className="mt-8">
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-4">
             Explora las Vistas de Gestión Completas
@@ -175,16 +150,7 @@ export const WizardStep5Summary: React.FC<Step5Props> = ({ onPrev, onRestart }) 
           </div>
         </div>
 
-        {/* Navigation Buttons */}
-        <div className="flex items-center justify-between mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
-          <button
-            onClick={onPrev}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Paso Anterior</span>
-          </button>
-        </div>
+        <WizardNavigation onPrev={onPrev} />
       </div>
     </div>
   );
