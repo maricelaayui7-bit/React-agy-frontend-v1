@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Server, CheckCircle2, XCircle, RefreshCw, Database, ShieldCheck } from 'lucide-react';
 import { authApi } from '../../api/auth.api';
 import type { BackendHealth } from '../../types';
@@ -9,49 +9,45 @@ interface Step1Props {
   onNext: () => void;
 }
 
+async function measureHealth(): Promise<{ health: BackendHealth; responseTime: number | null }> {
+  const start = performance.now();
+  try {
+    const data = await authApi.checkHealth();
+    return { health: data, responseTime: Math.round(performance.now() - start) };
+  } catch {
+    return { health: { status: 'DOWN' }, responseTime: null };
+  }
+}
+
 export const WizardStep1Health: React.FC<Step1Props> = ({ onNext }) => {
   const [health, setHealth] = useState<BackendHealth | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [responseTime, setResponseTime] = useState<number | null>(null);
+  const isMountedRef = useRef<boolean>(true);
+
+  const applyHealthResult = useCallback(
+    (result: { health: BackendHealth; responseTime: number | null }) => {
+      if (!isMountedRef.current) return;
+      setHealth(result.health);
+      setResponseTime(result.responseTime);
+      setLoading(false);
+    },
+    []
+  );
 
   const checkBackend = useCallback(async () => {
     setLoading(true);
-    const start = performance.now();
-    try {
-      const data = await authApi.checkHealth();
-      const elapsed = Math.round(performance.now() - start);
-      setHealth(data);
-      setResponseTime(elapsed);
-    } catch {
-      setHealth({ status: 'DOWN' });
-      setResponseTime(null);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    const result = await measureHealth();
+    applyHealthResult(result);
+  }, [applyHealthResult]);
 
   useEffect(() => {
-    let active = true;
-    const start = performance.now();
-    authApi
-      .checkHealth()
-      .then((data) => {
-        if (!active) return;
-        setHealth(data);
-        setResponseTime(Math.round(performance.now() - start));
-      })
-      .catch(() => {
-        if (!active) return;
-        setHealth({ status: 'DOWN' });
-        setResponseTime(null);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    isMountedRef.current = true;
+    void measureHealth().then(applyHealthResult);
     return () => {
-      active = false;
+      isMountedRef.current = false;
     };
-  }, []);
+  }, [applyHealthResult]);
 
   const isUp = health?.status === 'UP';
 

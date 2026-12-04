@@ -73,23 +73,29 @@ export const Pagination: React.FC<PaginationProps> = ({
   const pageNumbers = getPageNumbers();
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4 bg-white border-t border-slate-100 text-xs text-slate-600">
+    <nav
+      aria-label="Paginación de registros"
+      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 transition-colors"
+    >
       {/* Informative counter & Page Size selector */}
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="font-medium text-slate-500">
-          Mostrando <strong className="text-slate-800">{from}</strong> a{' '}
-          <strong className="text-slate-800">{to}</strong> de{' '}
-          <strong className="text-slate-800">{totalElements}</strong> registros
+      <div className="flex flex-wrap items-center gap-3 tabular-nums">
+        <span className="font-medium text-slate-500 dark:text-slate-400">
+          Mostrando <strong className="text-slate-800 dark:text-slate-200">{from}</strong> a{' '}
+          <strong className="text-slate-800 dark:text-slate-200">{to}</strong> de{' '}
+          <strong className="text-slate-800 dark:text-slate-200">{totalElements}</strong> registros
         </span>
 
         {onPageSizeChange && (
-          <div className="flex items-center gap-1.5 ml-0 sm:ml-2 pl-0 sm:pl-3 sm:border-l border-slate-200">
-            <span className="text-slate-400">Filas por pág:</span>
+          <div className="flex items-center gap-1.5 ml-0 sm:ml-2 pl-0 sm:pl-3 sm:border-l border-slate-200 dark:border-slate-700">
+            <label htmlFor="pagination-page-size" className="text-slate-400 dark:text-slate-500">
+              Filas por pág:
+            </label>
             <select
+              id="pagination-page-size"
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
               disabled={loading}
-              className="px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-2 py-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 font-medium text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -102,25 +108,29 @@ export const Pagination: React.FC<PaginationProps> = ({
       </div>
 
       {/* Pagination Controls */}
-      <div className="flex items-center gap-1 self-center sm:self-auto">
+      <div className="flex items-center gap-1 self-center sm:self-auto tabular-nums">
         {/* First Page */}
         <button
+          type="button"
           onClick={() => onPageChange(0)}
           disabled={currentPage === 0 || loading}
+          aria-label="Primera página"
           title="Primera página"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
-          <ChevronsLeft className="w-4 h-4" />
+          <ChevronsLeft className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {/* Previous Page */}
         <button
+          type="button"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 0 || loading}
+          aria-label="Página anterior"
           title="Página anterior"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {/* Numeric Page Buttons */}
@@ -130,9 +140,10 @@ export const Pagination: React.FC<PaginationProps> = ({
               return (
                 <span
                   key={`ellipsis-${idx}`}
-                  className="px-2 py-1 text-slate-400 select-none font-mono text-xs"
+                  aria-hidden="true"
+                  className="px-2 py-1 text-slate-400 dark:text-slate-500 select-none font-mono text-xs"
                 >
-                  ...
+                  …
                 </span>
               );
             }
@@ -141,12 +152,15 @@ export const Pagination: React.FC<PaginationProps> = ({
             return (
               <button
                 key={p}
+                type="button"
                 onClick={() => onPageChange(p)}
                 disabled={loading}
-                className={`min-w-8 h-8 px-2.5 rounded-lg text-xs font-medium transition-all ${
+                aria-label={`Página ${p + 1}`}
+                aria-current={isActive ? 'page' : undefined}
+                className={`min-w-8 h-8 px-2.5 rounded-lg text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-indigo-600 text-white shadow-xs font-semibold'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white border border-transparent'
                 }`}
               >
                 {p + 1}
@@ -157,24 +171,28 @@ export const Pagination: React.FC<PaginationProps> = ({
 
         {/* Next Page */}
         <button
+          type="button"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages - 1 || loading}
+          aria-label="Página siguiente"
           title="Página siguiente"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {/* Last Page */}
         <button
+          type="button"
           onClick={() => onPageChange(totalPages - 1)}
           disabled={currentPage >= totalPages - 1 || loading}
+          aria-label="Última página"
           title="Última página"
-          className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
-          <ChevronsRight className="w-4 h-4" />
+          <ChevronsRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </nav>
   );
 };

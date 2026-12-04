@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Users, UserCheck, ShieldCheck, ExternalLink, Code2, Sparkles, Server } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { SummaryStatusCard } from './SummaryStatusCard';
 import { WizardNavigation } from './WizardNavigation';
@@ -11,7 +12,13 @@ interface Step5Props {
 }
 
 export const WizardStep5Summary: React.FC<Step5Props> = ({ onPrev, onRestart }) => {
-  const { user, isAuthenticated, isAdmin } = useAuthStore();
+  const { user, isAuthenticated, isAdmin } = useAuthStore(
+    useShallow((s) => ({
+      user: s.user,
+      isAuthenticated: s.isAuthenticated,
+      isAdmin: s.isAdmin,
+    }))
+  );
 
   return (
     <div className="space-y-6">

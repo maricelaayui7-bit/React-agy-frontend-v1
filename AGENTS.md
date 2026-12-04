@@ -85,7 +85,8 @@ Al iniciar `App`, se ejecuta `useAuthStore.checkSession()` y se renderiza `AppLa
 ## Estructura del proyecto (`src/`)
 
 - `src/main.tsx`: Punto de entrada que monta `<App />` en `<StrictMode>` e importa `src/index.css`.
-- `src/App.tsx`: Enrutamiento principal, layout compartido e inicialización de sesión y tema (`import './stores/useThemeStore'`).
+- `src/App.tsx`: Enrutamiento principal con `React.lazy` + `Suspense`, layout compartido e inicialización de sesión y tema (`import './stores/useThemeStore'`).
+- `src/hooks/`: Hooks reutilizables (`useEscapeKey.ts` para cierre accesible con teclado en modales/diálogos).
 - `src/api/`:
   - `client.ts`: Instancias `apiClient` y `actuatorClient`, más el helper `extractErrorMessage(error)` para normalizar respuestas `ApiErrorResponse` y errores de red.
   - `auth.api.ts`, `customer.api.ts`, `user.api.ts`: Clientes tipados por recurso.

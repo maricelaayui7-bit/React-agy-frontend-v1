@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useDeferredValue } from 'react';
 import { UserPlus, RefreshCw } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { extractErrorMessage } from '../../api/client';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useToastStore } from '../../stores/useToastStore';
@@ -8,7 +9,8 @@ import type { CustomerDto } from '../../types';
 import { AlertBanner } from '../AlertBanner';
 import { SearchInput } from '../SearchInput';
 import { ConfirmDialog } from '../ConfirmDialog';
-import { CustomersTable, CustomerSubWizard } from '../customers';
+import { CustomersTable } from '../customers/CustomersTable';
+import { CustomerSubWizard } from '../customers/CustomerSubWizard';
 import { WizardNavigation } from './WizardNavigation';
 
 interface Step3Props {
@@ -17,7 +19,13 @@ interface Step3Props {
 }
 
 export const WizardStep3Customers: React.FC<Step3Props> = ({ onNext, onPrev }) => {
-  const { isAuthenticated, isAdmin, user } = useAuthStore();
+  const { isAuthenticated, isAdmin, user } = useAuthStore(
+    useShallow((s) => ({
+      isAuthenticated: s.isAuthenticated,
+      isAdmin: s.isAdmin,
+      user: s.user,
+    }))
+  );
   const showToast = useToastStore((s) => s.showToast);
   const {
     customers,
@@ -26,9 +34,19 @@ export const WizardStep3Customers: React.FC<Step3Props> = ({ onNext, onPrev }) =
     createCustomer,
     deleteCustomer,
     clearCustomers,
-  } = useCustomerStore();
+  } = useCustomerStore(
+    useShallow((s) => ({
+      customers: s.customers,
+      loading: s.loading,
+      fetchCustomers: s.fetchCustomers,
+      createCustomer: s.createCustomer,
+      deleteCustomer: s.deleteCustomer,
+      clearCustomers: s.clearCustomers,
+    }))
+  );
 
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const deferredSearch = useDeferredValue(searchTerm);
   const [showSubWizard, setShowSubWizard] = useState<boolean>(false);
 
   const [confirmOpen, setConfirmOpen] = useState<boolean>(false);
@@ -51,14 +69,17 @@ export const WizardStep3Customers: React.FC<Step3Props> = ({ onNext, onPrev }) =
     fetchCustomers();
   }, [fetchCustomers]);
 
-  const handleRequestDelete = (customer: CustomerDto) => {
-    if (!isAdmin) {
-      showToast('Solo usuarios con rol ROLE_ADMIN pueden eliminar clientes (HTTP 403)', 'warning', 'Permiso Denegado');
-      return;
-    }
-    setCustomerToDelete(customer);
-    setConfirmOpen(true);
-  };
+  const handleRequestDelete = useCallback(
+    (customer: CustomerDto) => {
+      if (!isAdmin) {
+        showToast('Solo usuarios con rol ROLE_ADMIN pueden eliminar clientes (HTTP 403)', 'warning', 'Permiso Denegado');
+        return;
+      }
+      setCustomerToDelete(customer);
+      setConfirmOpen(true);
+    },
+    [isAdmin, showToast]
+  );
 
   const handleConfirmDelete = async () => {
     if (!customerToDelete?.id) return;
@@ -100,14 +121,16 @@ export const WizardStep3Customers: React.FC<Step3Props> = ({ onNext, onPrev }) =
     }
   };
 
-  const filteredCustomers = customers.filter((c) => {
-    const q = searchTerm.toLowerCase();
-    return (
-      c.name.toLowerCase().includes(q) ||
-      c.lastname.toLowerCase().includes(q) ||
-      c.email.toLowerCase().includes(q)
+  const filteredCustomers = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    if (!q) return customers;
+    return customers.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.lastname.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q)
     );
-  });
+  }, [customers, deferredSearch]);
 
   return (
     <div className="space-y-6">

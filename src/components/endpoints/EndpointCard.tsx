@@ -35,27 +35,31 @@ export const EndpointCard: React.FC<EndpointItem> = ({
   statusCodes,
 }) => {
   return (
-    <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div className="flex items-start gap-3">
-        <span className={`px-2.5 py-1 rounded-md font-mono font-bold ${METHOD_BADGE_CLASSES[method]}`}>
+    <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
+      <div className="flex items-start gap-3 min-w-0">
+        <span
+          className={`min-w-[60px] text-center px-2.5 py-1 rounded-md font-mono font-bold shrink-0 ${METHOD_BADGE_CLASSES[method]}`}
+        >
           {method}
         </span>
-        <div>
-          <code className="text-sm font-semibold text-slate-900 dark:text-white font-mono">{path}</code>
-          <p className="text-slate-500 dark:text-slate-400 mt-0.5">{description}</p>
+        <div className="min-w-0">
+          <code className="text-sm font-semibold text-slate-900 dark:text-white font-mono break-all">
+            {path}
+          </code>
+          <p className="text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{description}</p>
           {codeSnippet && (
-            <div className="mt-2 text-[11px] font-mono text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-2 rounded border border-slate-200 dark:border-slate-700">
+            <div className="mt-2 text-[11px] font-mono text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-lg border border-slate-200 dark:border-slate-700 overflow-x-auto">
               {codeSnippet}
             </div>
           )}
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
-        <span className={`px-2 py-0.5 rounded font-medium ${ACCESS_BADGE_CLASSES[accessVariant]}`}>
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <span className={`px-2.5 py-0.5 rounded-md font-medium ${ACCESS_BADGE_CLASSES[accessVariant]}`}>
           {accessLabel}
         </span>
-        <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono">
+        <span className="px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono tabular-nums">
           {statusCodes}
         </span>
       </div>

@@ -121,6 +121,8 @@ export const UserForm: React.FC<UserFormProps> = ({
 
       <FormField
         label="Nombre Completo *"
+        name="name"
+        autoComplete="off"
         placeholder="Ej. Roberto Guzmán"
         value={name}
         onChange={(val) => {
@@ -133,7 +135,9 @@ export const UserForm: React.FC<UserFormProps> = ({
 
       <FormField
         label="Correo Electrónico *"
+        name="email"
         type="email"
+        autoComplete="off"
         placeholder="roberto.guzman@example.com"
         value={email}
         onChange={(val) => {
@@ -146,7 +150,9 @@ export const UserForm: React.FC<UserFormProps> = ({
 
       <FormField
         label={isEditing ? 'Nueva Contraseña (opcional)' : 'Contraseña de Acceso *'}
+        name="password"
         type="password"
+        autoComplete="new-password"
         placeholder={isEditing ? 'Dejar en blanco para conservar actual' : 'Mínimo 6 caracteres'}
         value={password}
         onChange={(val) => {
@@ -176,17 +182,17 @@ export const UserForm: React.FC<UserFormProps> = ({
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all"
+          className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-xs transition-all"
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer"
         >
-          <Save className="w-3.5 h-3.5" />
-          <span>{submitting ? 'Guardando...' : isEditing ? 'Guardar Cambios' : 'Crear Usuario'}</span>
+          <Save className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>{submitting ? 'Guardando…' : isEditing ? 'Guardar Cambios' : 'Crear Usuario'}</span>
         </button>
       </div>
     </form>

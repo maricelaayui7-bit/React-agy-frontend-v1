@@ -41,95 +41,61 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     }
   };
 
-  if (layout === 'inline') {
-    return (
-      <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
-        <div>
-          <input
-            type="email"
-            placeholder="correo@ejemplo.com"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: '' }));
-            }}
-            className={`w-full px-3.5 py-2 text-sm rounded-xl border ${
-              fieldErrors.email
-                ? 'border-rose-300 dark:border-rose-700 focus:ring-rose-500'
-                : 'border-slate-300 dark:border-slate-700 focus:ring-indigo-500'
-            } focus:outline-none focus:ring-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500`}
-          />
-          {fieldErrors.email && (
-            <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{fieldErrors.email}</p>
-          )}
-        </div>
+  const isInline = layout === 'inline';
 
-        <div>
-          <input
-            type="password"
-            placeholder="Contraseña"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
-            }}
-            className={`w-full px-3.5 py-2 text-sm rounded-xl border ${
-              fieldErrors.password
-                ? 'border-rose-300 dark:border-rose-700 focus:ring-rose-500'
-                : 'border-slate-300 dark:border-slate-700 focus:ring-indigo-500'
-            } focus:outline-none focus:ring-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500`}
-          />
-          {fieldErrors.password && (
-            <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{fieldErrors.password}</p>
-          )}
-        </div>
+  const handleEmailChange = (value: string) => {
+    setEmail(value);
+    if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: '' }));
+  };
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="py-2 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-sm font-medium rounded-xl transition-all cursor-pointer"
-        >
-          {loading ? 'Verificando...' : 'Iniciar Sesión'}
-        </button>
-      </form>
-    );
-  }
+  const handlePasswordChange = (value: string) => {
+    setPassword(value);
+    if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
+  };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className={isInline ? 'grid grid-cols-1 sm:grid-cols-3 gap-3 items-start' : 'space-y-4'}
+    >
       <FormField
         label="Correo Electrónico"
+        hideLabel={isInline}
+        name="email"
         type="email"
-        icon={Mail}
-        placeholder="admin@example.com"
+        icon={isInline ? undefined : Mail}
+        placeholder={isInline ? 'correo@ejemplo.com' : 'admin@example.com'}
+        autoComplete="email"
         value={email}
-        onChange={(value) => {
-          setEmail(value);
-          if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: '' }));
-        }}
+        onChange={handleEmailChange}
         error={fieldErrors.email}
       />
 
       <FormField
         label="Contraseña"
+        hideLabel={isInline}
+        name="password"
         type="password"
-        icon={KeyRound}
-        placeholder="admin123"
+        icon={isInline ? undefined : KeyRound}
+        placeholder={isInline ? 'Contraseña' : 'admin123'}
+        autoComplete="current-password"
         value={password}
-        onChange={(value) => {
-          setPassword(value);
-          if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
-        }}
+        onChange={handlePasswordChange}
         error={fieldErrors.password}
       />
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+        className={
+          isInline
+            ? 'py-2 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-medium rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer'
+            : 'w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 flex items-center justify-center gap-2 cursor-pointer'
+        }
       >
-        <span>{loading ? 'Autenticando...' : 'Iniciar Sesión'}</span>
-        <ArrowRight className="w-3.5 h-3.5" />
+        <span>{loading ? (isInline ? 'Verificando…' : 'Autenticando…') : 'Iniciar Sesión'}</span>
+        {!isInline && <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
       </button>
     </form>
   );

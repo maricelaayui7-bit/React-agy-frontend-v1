@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { UserPlus, ShieldAlert, RefreshCw, KeyRound } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { extractErrorMessage } from '../../api/client';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useToastStore } from '../../stores/useToastStore';
 import { useUserStore } from '../../stores/useUserStore';
 import type { UserDto } from '../../types';
 import { ConfirmDialog } from '../ConfirmDialog';
-import { UsersTable, UserSubWizard } from '../users';
+import { UsersTable } from '../users/UsersTable';
+import { UserSubWizard } from '../users/UserSubWizard';
 import { WizardNavigation } from './WizardNavigation';
 
 interface Step4Props {
@@ -15,7 +17,13 @@ interface Step4Props {
 }
 
 export const WizardStep4Users: React.FC<Step4Props> = ({ onNext, onPrev }) => {
-  const { isAdmin, user: currentUser, login } = useAuthStore();
+  const { isAdmin, currentUser, login } = useAuthStore(
+    useShallow((s) => ({
+      isAdmin: s.isAdmin,
+      currentUser: s.user,
+      login: s.login,
+    }))
+  );
   const showToast = useToastStore((s) => s.showToast);
   const {
     users,
@@ -24,7 +32,16 @@ export const WizardStep4Users: React.FC<Step4Props> = ({ onNext, onPrev }) => {
     createUser,
     deleteUser,
     clearUsers,
-  } = useUserStore();
+  } = useUserStore(
+    useShallow((s) => ({
+      users: s.users,
+      loading: s.loading,
+      fetchUsers: s.fetchUsers,
+      createUser: s.createUser,
+      deleteUser: s.deleteUser,
+      clearUsers: s.clearUsers,
+    }))
+  );
 
   const [showSubWizard, setShowSubWizard] = useState<boolean>(false);
   const [confirmOpen, setConfirmOpen] = useState<boolean>(false);
@@ -47,19 +64,22 @@ export const WizardStep4Users: React.FC<Step4Props> = ({ onNext, onPrev }) => {
     fetchUsers();
   }, [fetchUsers]);
 
-  const handleRequestDelete = (user: UserDto) => {
-    if (currentUser?.id === user.id) {
-      showToast(
-        'Por seguridad, no puedes eliminar tu propio usuario activo.',
-        'warning',
-        'Acción Denegada',
-        5000
-      );
-      return;
-    }
-    setUserToDelete(user);
-    setConfirmOpen(true);
-  };
+  const handleRequestDelete = useCallback(
+    (user: UserDto) => {
+      if (currentUser?.id === user.id) {
+        showToast(
+          'Por seguridad, no puedes eliminar tu propio usuario activo.',
+          'warning',
+          'Acción Denegada',
+          5000
+        );
+        return;
+      }
+      setUserToDelete(user);
+      setConfirmOpen(true);
+    },
+    [currentUser?.id, showToast]
+  );
 
   const handleConfirmDelete = async () => {
     if (!userToDelete?.id) return;

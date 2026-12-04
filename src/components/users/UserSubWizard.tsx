@@ -72,15 +72,15 @@ export const UserSubWizard: React.FC<UserSubWizardProps> = ({ onSubmitUser }) =>
   };
 
   return (
-    <div className="mt-6 p-6 rounded-2xl bg-amber-50/60 dark:bg-amber-950/40 border-2 border-amber-200 dark:border-amber-800 animate-fadeIn">
-      <div className="flex items-center justify-between mb-4 pb-3 border-b border-amber-200/60 dark:border-amber-800/60">
+    <div className="mt-6 p-5 sm:p-6 rounded-2xl bg-amber-50/60 dark:bg-amber-950/40 border-2 border-amber-200 dark:border-amber-800 animate-fadeIn">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-amber-200/60 dark:border-amber-800/60">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
           <h3 className="font-bold text-slate-900 dark:text-white text-base">Asistente de Registro de Usuario</h3>
         </div>
-        <div className="flex items-center gap-2 text-xs font-semibold">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className={`px-2 py-0.5 rounded ${subStep === 1 ? 'bg-amber-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>1. Cuenta</span>
-          &rarr;
+          <span aria-hidden="true">&rarr;</span>
           <span className={`px-2 py-0.5 rounded ${subStep === 2 ? 'bg-amber-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>2. Contraseña</span>
         </div>
       </div>
@@ -93,6 +93,8 @@ export const UserSubWizard: React.FC<UserSubWizardProps> = ({ onSubmitUser }) =>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField
               label="Nombre Completo *"
+              name="name"
+              autoComplete="off"
               placeholder="Ej. Lucas Silva"
               value={formData.name}
               onChange={(val) => handleFieldChange('name', val)}
@@ -101,7 +103,9 @@ export const UserSubWizard: React.FC<UserSubWizardProps> = ({ onSubmitUser }) =>
             />
             <FormField
               label="Email *"
+              name="email"
               type="email"
+              autoComplete="off"
               placeholder="lucas.silva@example.com"
               value={formData.email}
               onChange={(val) => handleFieldChange('email', val)}
@@ -114,7 +118,7 @@ export const UserSubWizard: React.FC<UserSubWizardProps> = ({ onSubmitUser }) =>
             <button
               type="button"
               onClick={handleNextStep1}
-              className="px-4 py-2 bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white text-xs font-semibold rounded-xl cursor-pointer"
+              className="px-4 py-2 bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white text-xs font-semibold rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer"
             >
               Siguiente: Credenciales &rarr;
             </button>
@@ -129,7 +133,9 @@ export const UserSubWizard: React.FC<UserSubWizardProps> = ({ onSubmitUser }) =>
           </p>
           <FormField
             label="Contraseña *"
+            name="password"
             type="password"
+            autoComplete="new-password"
             placeholder="Mínimo 6 caracteres"
             value={formData.password || ''}
             onChange={(val) => handleFieldChange('password', val)}
@@ -142,7 +148,7 @@ export const UserSubWizard: React.FC<UserSubWizardProps> = ({ onSubmitUser }) =>
             <button
               type="button"
               onClick={() => setSubStep(1)}
-              className="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
+              className="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
             >
               &larr; Volver
             </button>
@@ -150,10 +156,10 @@ export const UserSubWizard: React.FC<UserSubWizardProps> = ({ onSubmitUser }) =>
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
-              className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
             >
-              <Send className="w-3.5 h-3.5" />
-              <span>{submitting ? 'Creando Usuario...' : 'Crear Usuario en Spring Boot'}</span>
+              <Send className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{submitting ? 'Creando Usuario…' : 'Crear Usuario en Spring Boot'}</span>
             </button>
           </div>
         </div>

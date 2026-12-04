@@ -69,6 +69,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <FormField
           label="Nombre *"
+          name="name"
+          autoComplete="given-name"
           placeholder="Ej. Juan"
           value={formData.name}
           onChange={(val) => handleFieldChange('name', val)}
@@ -77,6 +79,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
         <FormField
           label="Apellido *"
+          name="lastname"
+          autoComplete="family-name"
           placeholder="Ej. Pérez"
           value={formData.lastname}
           onChange={(val) => handleFieldChange('lastname', val)}
@@ -86,7 +90,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
       <FormField
         label="Correo Electrónico *"
+        name="email"
         type="email"
+        autoComplete="email"
         placeholder="juan.perez@example.com"
         value={formData.email}
         onChange={(val) => handleFieldChange('email', val)}
@@ -95,6 +101,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
       <FormField
         label="Teléfono (opcional)"
+        name="phone"
+        type="tel"
+        autoComplete="tel"
         placeholder="555-0123"
         value={formData.phone || ''}
         onChange={(val) => handleFieldChange('phone', val)}
@@ -105,17 +114,17 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all"
+          className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-1.5 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all"
+          className="inline-flex items-center gap-1.5 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
         >
-          <Save className="w-3.5 h-3.5" />
-          <span>{submitting ? 'Guardando...' : isEditing ? 'Guardar Cambios' : 'Crear Cliente'}</span>
+          <Save className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>{submitting ? 'Guardando…' : isEditing ? 'Guardar Cambios' : 'Crear Cliente'}</span>
         </button>
       </div>
     </form>

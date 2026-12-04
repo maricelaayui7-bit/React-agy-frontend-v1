@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useDeferredValue } from 'react';
 import { UserCheck, UserPlus, RefreshCw, ShieldAlert } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { extractErrorMessage } from '../api/client';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useToastStore } from '../stores/useToastStore';
@@ -8,10 +9,16 @@ import type { UserDto } from '../types';
 import { PageHeader } from '../components/PageHeader';
 import { SearchInput } from '../components/SearchInput';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { UserModal, UsersTable } from '../components/users';
+import { UserModal } from '../components/users/UserModal';
+import { UsersTable } from '../components/users/UsersTable';
 
 export const UsersPage: React.FC = () => {
-  const { isAdmin, user: currentUser } = useAuthStore();
+  const { isAdmin, currentUser } = useAuthStore(
+    useShallow((s) => ({
+      isAdmin: s.isAdmin,
+      currentUser: s.user,
+    }))
+  );
   const showToast = useToastStore((s) => s.showToast);
   const {
     users,
@@ -21,9 +28,20 @@ export const UsersPage: React.FC = () => {
     updateUser,
     deleteUser,
     clearUsers,
-  } = useUserStore();
+  } = useUserStore(
+    useShallow((s) => ({
+      users: s.users,
+      loading: s.loading,
+      fetchUsers: s.fetchUsers,
+      createUser: s.createUser,
+      updateUser: s.updateUser,
+      deleteUser: s.deleteUser,
+      clearUsers: s.clearUsers,
+    }))
+  );
 
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const deferredSearch = useDeferredValue(searchTerm);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [selectedUser, setSelectedUser] = useState<UserDto | null>(null);
 
@@ -47,15 +65,15 @@ export const UsersPage: React.FC = () => {
     fetchUsers();
   }, [fetchUsers]);
 
-  const handleOpenCreate = () => {
+  const handleOpenCreate = useCallback(() => {
     setSelectedUser(null);
     setModalOpen(true);
-  };
+  }, []);
 
-  const handleOpenEdit = (user: UserDto) => {
+  const handleOpenEdit = useCallback((user: UserDto) => {
     setSelectedUser(user);
     setModalOpen(true);
-  };
+  }, []);
 
   const handleSaveUser = async (data: UserDto) => {
     if (selectedUser?.id) {
@@ -77,19 +95,22 @@ export const UsersPage: React.FC = () => {
     }
   };
 
-  const handleRequestDelete = (user: UserDto) => {
-    if (currentUser?.id === user.id) {
-      showToast(
-        'Por seguridad, no puedes eliminar tu propia cuenta de administrador activa.',
-        'warning',
-        'Acción Denegada',
-        5000
-      );
-      return;
-    }
-    setUserToDelete(user);
-    setConfirmOpen(true);
-  };
+  const handleRequestDelete = useCallback(
+    (user: UserDto) => {
+      if (currentUser?.id === user.id) {
+        showToast(
+          'Por seguridad, no puedes eliminar tu propia cuenta de administrador activa.',
+          'warning',
+          'Acción Denegada',
+          5000
+        );
+        return;
+      }
+      setUserToDelete(user);
+      setConfirmOpen(true);
+    },
+    [currentUser?.id, showToast]
+  );
 
   const handleConfirmDelete = async () => {
     if (!userToDelete?.id) return;
@@ -112,11 +133,22 @@ export const UsersPage: React.FC = () => {
     }
   };
 
+  const filteredUsers = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter(
+      (u) =>
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        u.roles?.some((r) => r.toLowerCase().includes(q))
+    );
+  }, [users, deferredSearch]);
+
   if (!isAdmin) {
     return (
       <div className="max-w-4xl mx-auto py-16 px-4 text-center">
         <div className="w-16 h-16 bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <ShieldAlert className="w-8 h-8" />
+          <ShieldAlert className="w-8 h-8" aria-hidden="true" />
         </div>
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Acceso Restringido (403 Forbidden)</h2>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-md mx-auto">
@@ -126,15 +158,6 @@ export const UsersPage: React.FC = () => {
       </div>
     );
   }
-
-  const filteredUsers = users.filter((u) => {
-    const q = searchTerm.toLowerCase();
-    return (
-      u.name.toLowerCase().includes(q) ||
-      u.email.toLowerCase().includes(q) ||
-      u.roles?.some((r) => r.toLowerCase().includes(q))
-    );
-  });
 
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
@@ -147,19 +170,24 @@ export const UsersPage: React.FC = () => {
         actions={
           <>
             <button
+              type="button"
               onClick={fetchUsers}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-50 cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-amber-600 dark:text-amber-400' : ''}`} />
+              <RefreshCw
+                aria-hidden="true"
+                className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-amber-600 dark:text-amber-400' : ''}`}
+              />
               <span>Actualizar</span>
             </button>
 
             <button
+              type="button"
               onClick={handleOpenCreate}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-xs transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer"
             >
-              <UserPlus className="w-4 h-4" />
+              <UserPlus className="w-4 h-4" aria-hidden="true" />
               <span>Crear Usuario</span>
             </button>
           </>
@@ -174,7 +202,7 @@ export const UsersPage: React.FC = () => {
             placeholder="Buscar usuario por nombre, correo o rol..."
             accent="amber"
           />
-          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
             {filteredUsers.length} usuario{filteredUsers.length !== 1 ? 's' : ''} registrado{filteredUsers.length !== 1 ? 's' : ''}
           </div>
         </div>

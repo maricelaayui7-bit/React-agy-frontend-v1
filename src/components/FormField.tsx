@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useId } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 interface FormFieldProps {
   label: string;
-  type?: 'text' | 'email' | 'password';
+  hideLabel?: boolean;
+  name?: string;
+  type?: 'text' | 'email' | 'password' | 'tel';
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -11,11 +13,15 @@ interface FormFieldProps {
   helperText?: string;
   icon?: LucideIcon;
   accent?: 'indigo' | 'amber';
+  autoComplete?: string;
+  spellCheck?: boolean;
   className?: string;
 }
 
 export const FormField: React.FC<FormFieldProps> = ({
   label,
+  hideLabel = false,
+  name,
   type = 'text',
   value,
   onChange,
@@ -24,25 +30,46 @@ export const FormField: React.FC<FormFieldProps> = ({
   helperText,
   icon: Icon,
   accent = 'indigo',
+  autoComplete,
+  spellCheck,
   className = '',
 }) => {
+  const inputId = useId();
+  const feedbackId = useId();
   const focusRing =
     accent === 'amber' ? 'focus:ring-amber-500' : 'focus:ring-indigo-500';
+  const hasFeedback = !!(error || helperText);
 
   return (
     <div className={className}>
-      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+      <label
+        htmlFor={inputId}
+        className={
+          hideLabel
+            ? 'sr-only'
+            : 'block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1'
+        }
+      >
         {label}
       </label>
       <div className="relative">
         {Icon && (
-          <Icon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Icon
+            className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
         )}
         <input
+          id={inputId}
+          name={name}
           type={type}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          autoComplete={autoComplete}
+          spellCheck={spellCheck ?? (type === 'email' ? false : undefined)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={hasFeedback ? feedbackId : undefined}
           className={`w-full ${Icon ? 'pl-9 pr-3.5' : 'px-3.5'} py-2 text-sm rounded-xl border ${
             error
               ? 'border-rose-300 dark:border-rose-700 focus:ring-rose-500'
@@ -51,9 +78,13 @@ export const FormField: React.FC<FormFieldProps> = ({
         />
       </div>
       {error ? (
-        <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{error}</p>
+        <p id={feedbackId} className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">
+          {error}
+        </p>
       ) : helperText ? (
-        <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{helperText}</p>
+        <p id={feedbackId} className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+          {helperText}
+        </p>
       ) : null}
     </div>
   );

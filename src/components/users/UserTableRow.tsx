@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Edit2, Mail, Trash2 } from 'lucide-react';
 import type { UserDto } from '../../types';
 import { RoleBadge } from '../RoleBadge';
@@ -11,7 +11,7 @@ interface UserTableRowProps {
   compact?: boolean;
 }
 
-export const UserTableRow: React.FC<UserTableRowProps> = ({
+export const UserTableRow: React.FC<UserTableRowProps> = memo(({
   user,
   isCurrentUser,
   onEdit,
@@ -23,7 +23,7 @@ export const UserTableRow: React.FC<UserTableRowProps> = ({
 
   return (
     <tr className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-      <td className={`${cellPadding} font-mono text-xs text-slate-400 dark:text-slate-500`}>
+      <td className={`${cellPadding} font-mono tabular-nums text-xs text-slate-400 dark:text-slate-500`}>
         #{user.id}
       </td>
       <td className={cellPadding}>
@@ -43,7 +43,7 @@ export const UserTableRow: React.FC<UserTableRowProps> = ({
           <span className="text-xs text-slate-600 dark:text-slate-300">{user.email}</span>
         ) : (
           <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-            <Mail className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+            <Mail className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" aria-hidden="true" />
             <span>{user.email}</span>
           </div>
         )}
@@ -63,23 +63,29 @@ export const UserTableRow: React.FC<UserTableRowProps> = ({
         <div className="flex items-center justify-end gap-1.5">
           {onEdit && (
             <button
+              type="button"
               onClick={() => onEdit(user)}
+              aria-label={`Editar usuario ${user.name}`}
               title="Modificar usuario y roles"
-              className="p-1.5 text-slate-500 hover:text-amber-700 dark:text-slate-400 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 rounded-lg transition-colors"
+              className="p-1.5 text-slate-500 hover:text-amber-700 dark:text-slate-400 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition-colors cursor-pointer"
             >
-              <Edit2 className="w-4 h-4" />
+              <Edit2 className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
           <button
+            type="button"
             onClick={() => onDelete(user)}
             disabled={isCurrentUser}
+            aria-label={
+              isCurrentUser ? 'No puedes eliminarte a ti mismo' : `Eliminar usuario ${user.name}`
+            }
             title={isCurrentUser ? 'No puedes eliminarte a ti mismo' : 'Eliminar usuario'}
-            className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors disabled:opacity-20 cursor-pointer"
+            className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 transition-colors disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </td>
     </tr>
   );
-};
+});

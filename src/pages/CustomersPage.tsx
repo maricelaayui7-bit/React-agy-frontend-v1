@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Users, UserPlus, RefreshCw } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useMemo, useDeferredValue } from 'react';
+import { NavLink } from 'react-router-dom';
+import { Users, UserPlus, RefreshCw, LogIn } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { extractErrorMessage } from '../api/client';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useToastStore } from '../stores/useToastStore';
@@ -9,10 +11,16 @@ import { PageHeader } from '../components/PageHeader';
 import { AlertBanner } from '../components/AlertBanner';
 import { SearchInput } from '../components/SearchInput';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { CustomerModal, CustomersTable } from '../components/customers';
+import { CustomerModal } from '../components/customers/CustomerModal';
+import { CustomersTable } from '../components/customers/CustomersTable';
 
 export const CustomersPage: React.FC = () => {
-  const { isAuthenticated, isAdmin } = useAuthStore();
+  const { isAuthenticated, isAdmin } = useAuthStore(
+    useShallow((s) => ({
+      isAuthenticated: s.isAuthenticated,
+      isAdmin: s.isAdmin,
+    }))
+  );
   const showToast = useToastStore((s) => s.showToast);
   const {
     customers,
@@ -22,9 +30,20 @@ export const CustomersPage: React.FC = () => {
     updateCustomer,
     deleteCustomer,
     clearCustomers,
-  } = useCustomerStore();
+  } = useCustomerStore(
+    useShallow((s) => ({
+      customers: s.customers,
+      loading: s.loading,
+      fetchCustomers: s.fetchCustomers,
+      createCustomer: s.createCustomer,
+      updateCustomer: s.updateCustomer,
+      deleteCustomer: s.deleteCustomer,
+      clearCustomers: s.clearCustomers,
+    }))
+  );
 
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const deferredSearch = useDeferredValue(searchTerm);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerDto | null>(null);
 
@@ -48,15 +67,15 @@ export const CustomersPage: React.FC = () => {
     fetchCustomers();
   }, [fetchCustomers]);
 
-  const handleOpenCreate = () => {
+  const handleOpenCreate = useCallback(() => {
     setSelectedCustomer(null);
     setModalOpen(true);
-  };
+  }, []);
 
-  const handleOpenEdit = (customer: CustomerDto) => {
+  const handleOpenEdit = useCallback((customer: CustomerDto) => {
     setSelectedCustomer(customer);
     setModalOpen(true);
-  };
+  }, []);
 
   const handleSaveCustomer = async (data: CustomerDto) => {
     if (selectedCustomer?.id) {
@@ -78,19 +97,22 @@ export const CustomersPage: React.FC = () => {
     }
   };
 
-  const handleRequestDelete = (customer: CustomerDto) => {
-    if (!isAdmin) {
-      showToast(
-        'Solo los administradores (ROLE_ADMIN) tienen permisos para eliminar clientes.',
-        'warning',
-        'Permiso Denegado',
-        5000
-      );
-      return;
-    }
-    setCustomerToDelete(customer);
-    setConfirmOpen(true);
-  };
+  const handleRequestDelete = useCallback(
+    (customer: CustomerDto) => {
+      if (!isAdmin) {
+        showToast(
+          'Solo los administradores (ROLE_ADMIN) tienen permisos para eliminar clientes.',
+          'warning',
+          'Permiso Denegado',
+          5000
+        );
+        return;
+      }
+      setCustomerToDelete(customer);
+      setConfirmOpen(true);
+    },
+    [isAdmin, showToast]
+  );
 
   const handleConfirmDelete = async () => {
     if (!customerToDelete?.id) return;
@@ -113,15 +135,17 @@ export const CustomersPage: React.FC = () => {
     }
   };
 
-  const filteredCustomers = customers.filter((c) => {
-    const q = searchTerm.toLowerCase();
-    return (
-      c.name.toLowerCase().includes(q) ||
-      c.lastname.toLowerCase().includes(q) ||
-      c.email.toLowerCase().includes(q) ||
-      (c.phone && c.phone.toLowerCase().includes(q))
+  const filteredCustomers = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    if (!q) return customers;
+    return customers.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.lastname.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q) ||
+        (c.phone && c.phone.toLowerCase().includes(q))
     );
-  });
+  }, [customers, deferredSearch]);
 
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
@@ -132,20 +156,25 @@ export const CustomersPage: React.FC = () => {
         actions={
           <>
             <button
+              type="button"
               onClick={fetchCustomers}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-indigo-600 dark:text-indigo-400' : ''}`} />
+              <RefreshCw
+                aria-hidden="true"
+                className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-indigo-600 dark:text-indigo-400' : ''}`}
+              />
               <span>Actualizar</span>
             </button>
 
             {isAdmin && (
               <button
+                type="button"
                 onClick={handleOpenCreate}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white text-xs font-bold rounded-xl shadow-xs transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white text-xs font-bold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
               >
-                <UserPlus className="w-4 h-4" />
+                <UserPlus className="w-4 h-4" aria-hidden="true" />
                 <span>Nuevo Cliente</span>
               </button>
             )}
@@ -155,7 +184,18 @@ export const CustomersPage: React.FC = () => {
 
       {!isAuthenticated ? (
         <AlertBanner variant="warning" title="Sesión Requerida" className="rounded-2xl">
-          Inicia sesión desde el Asistente Wizard o el botón de Login para consultar los clientes protegidos por Spring Security.
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span>
+              Inicia sesión desde el Asistente Wizard o la pantalla de Login para consultar los clientes protegidos por Spring Security.
+            </span>
+            <NavLink
+              to="/login"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs shrink-0 self-start sm:self-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition-colors"
+            >
+              <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Ir a Login</span>
+            </NavLink>
+          </div>
         </AlertBanner>
       ) : !isAdmin ? (
         <AlertBanner variant="info" compact>
@@ -170,7 +210,7 @@ export const CustomersPage: React.FC = () => {
             onChange={setSearchTerm}
             placeholder="Buscar por nombre, apellido, correo o teléfono..."
           />
-          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
             Mostrando {filteredCustomers.length} de {customers.length} clientes
           </div>
         </div>
