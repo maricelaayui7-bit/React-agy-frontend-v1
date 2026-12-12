@@ -7,8 +7,8 @@ Guía de contexto para agentes de programación que trabajen en `4-react-app`.
 Frontend SPA desarrollado con **React 19**, **TypeScript**, **Vite 8** y **Tailwind CSS v4**, pensado como cliente del backend Spring Boot ubicado en `../3-spring-api`.
 
 Implementa:
-- Asistente interactivo de 5 pasos (`WizardApp` en `/`) para probar salud del backend, autenticación, clientes, usuarios y resumen.
-- Vistas de administración: Clientes (`/customers`), Usuarios (`/users`), Catálogo de Endpoints (`/endpoints`) y Login (`/login`).
+- Asistente interactivo de 6 pasos (`WizardApp` en `/`) para probar salud del backend, autenticación, clientes, facturación, usuarios y resumen.
+- Vistas de administración: Clientes (`/customers`), Facturación (`/invoices`), Usuarios (`/users`), Catálogo de Endpoints (`/endpoints`) y Login (`/login`).
 - Autenticación basada en cookies `HttpOnly` (`SameSite=Lax`) gestionada por el backend.
 
 ---
@@ -65,8 +65,9 @@ Al iniciar `App`, se ejecuta `useAuthStore.checkSession()` y se renderiza `AppLa
 
 | Ruta | Componente | Acceso / Comportamiento |
 |---|---|---|
-| `/` | `WizardApp` | Público; asistente paso a paso (`Diagnóstico`, `Autenticación`, `Clientes`, `Usuarios`, `Resumen`). |
-| `/customers` | `CustomersPage` | Consulta para usuarios autenticados (`ROLE_USER` / `ROLE_ADMIN`); alta, edición y eliminación para `ROLE_ADMIN`. |
+| `/` | `WizardApp` | Público; asistente paso a paso (`Diagnóstico`, `Autenticación`, `Clientes`, `Facturación`, `Usuarios`, `Resumen`). |
+| `/customers` | `CustomersPage` | Consulta paginada para usuarios autenticados (`ROLE_USER` / `ROLE_ADMIN`); alta, edición y eliminación para `ROLE_ADMIN`. |
+| `/invoices` | `InvoicesPage` | Consulta paginada, búsqueda, filtro por cliente (`?customerId=`) y detalle de ítems para usuarios autenticados; alta, edición y eliminación para `ROLE_ADMIN`. |
 | `/users` | `UsersPage` | Gestión de usuarios y roles restringida a `ROLE_ADMIN` (enlace en `Navbar` visible solo si `isAdmin`). |
 | `/endpoints` | `EndpointsPage` | Catálogo interactivo de endpoints REST del backend. |
 | `/login` | `LoginPage` | Inicio de sesión (formulario + accesos rápidos); redirige a `/` tras autenticar. |
@@ -78,6 +79,7 @@ Al iniciar `App`, se ejecuta `useAuthStore.checkSession()` y se renderiza `AppLa
 - **`apiClient`** (`baseURL: '/api'`, `withCredentials: true`, `timeout: 10000`):
   - `authApi` (`src/api/auth.api.ts`): `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`.
   - `customerApi` (`src/api/customer.api.ts`): `GET /customers`, `GET /customers/page`, `GET /customers/{id}`, `GET /customers/email/{email}`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}`.
+  - `invoiceApi` (`src/api/invoice.api.ts`): `GET /invoices`, `GET /invoices/page`, `GET /invoices/{id}`, `GET /invoices/number/{invoiceNumber}`, `GET /customers/{customerId}/invoices`, `POST /invoices`, `POST /customers/{customerId}/invoices`, `PUT /invoices/{id}`, `PUT /customers/{customerId}/invoices/{invoiceId}`, `DELETE /invoices/{id}`, `DELETE /customers/{customerId}/invoices/{invoiceId}`.
   - `userApi` (`src/api/user.api.ts`): `GET /users`, `GET /users/{id}`, `POST /users`, `PUT /users/{id}`, `DELETE /users/{id}`.
 
 ---
@@ -89,29 +91,33 @@ Al iniciar `App`, se ejecuta `useAuthStore.checkSession()` y se renderiza `AppLa
 - `src/hooks/`: Hooks reutilizables (`useEscapeKey.ts` para cierre accesible con teclado en modales/diálogos).
 - `src/api/`:
   - `client.ts`: Instancias `apiClient` y `actuatorClient`, más el helper `extractErrorMessage(error)` para normalizar respuestas `ApiErrorResponse` y errores de red.
-  - `auth.api.ts`, `customer.api.ts`, `user.api.ts`: Clientes tipados por recurso.
+  - `auth.api.ts`, `customer.api.ts`, `invoice.api.ts`, `user.api.ts`: Clientes tipados por recurso.
 - `src/stores/`: Estado global con Zustand (reemplazó a los antiguos contextos en `src/context/`):
   - `useAuthStore.ts`: Sesión actual (`user`, `isAuthenticated`, `isAdmin`, `isUser`), `login`, `logout`, `checkSession`, `clearError`.
   - `useCustomerStore.ts`: Estado y CRUD de clientes (`customers`, `fetchCustomers`, `createCustomer`, `updateCustomer`, `deleteCustomer`, `clearCustomers`).
+  - `useInvoiceStore.ts`: Estado y CRUD de facturas (`invoices`, `fetchInvoices`, `fetchInvoicesPage`, `fetchInvoicesByCustomer`, `createInvoice`, `updateInvoice`, `deleteInvoice`, `clearInvoices`).
   - `useUserStore.ts`: Estado y CRUD de usuarios (`users`, `fetchUsers`, `createUser`, `updateUser`, `deleteUser`, `clearUsers`).
   - `useThemeStore.ts`: Tema `'light' | 'dark'`, alterna la clase `.dark` en `document.documentElement` y persiste en `localStorage['theme']`.
   - `useToastStore.ts`: Notificaciones toast con barra de progreso y temporizador (por defecto `5000` ms).
 - `src/schemas/`: Esquemas Zod alineados con las validaciones Jakarta del backend:
   - `auth.schema.ts`: `loginSchema`.
   - `customer.schema.ts`: `customerSchema`, `customerNameStepSchema`, `customerContactStepSchema`.
+  - `invoice.schema.ts`: `invoiceStatusSchema`, `invoiceItemSchema`, `invoiceSchema`, `validateInvoicePayload`.
   - `user.schema.ts`: `createUserSchema`, `updateUserSchema`, `userAccountStepSchema`, `userPasswordStepSchema`.
   - `validation.ts`: `mapZodErrors` y `validateWithSchema`.
-- `src/types/index.ts`: Tipos compartidos (`UserDto`, `CustomerDto`, `PageResponse<T>`, `PageRequestParams`, `LoginRequest`, `AuthResponse`, `ApiErrorResponse`, `BackendHealth`, `WizardStepId`, `WizardStep`).
-- `src/pages/`: `CustomersPage.tsx`, `UsersPage.tsx`, `EndpointsPage.tsx`, `LoginPage.tsx`, `NotFoundPage.tsx`.
+- `src/types/index.ts`: Tipos compartidos (`UserDto`, `CustomerDto`, `InvoiceStatus`, `InvoiceItemDto`, `InvoiceDto`, `PageResponse<T>`, `PageRequestParams`, `LoginRequest`, `AuthResponse`, `ApiErrorResponse`, `BackendHealth`, `WizardStepId`, `WizardStep`).
+- `src/utils/`: Utilidades de dominio (`invoice.ts`: metadatos de estados de factura, formato de moneda y fechas).
+- `src/pages/`: `CustomersPage.tsx`, `InvoicesPage.tsx`, `UsersPage.tsx`, `EndpointsPage.tsx`, `LoginPage.tsx`, `NotFoundPage.tsx`.
 - `src/components/`:
   - Componentes compartidos en la raíz de `src/components/` (antes ubicados en `components/common/`): `AlertBanner.tsx`, `ConfirmDialog.tsx`, `DataTable.tsx`, `FormField.tsx`, `ModalShell.tsx`, `Notification.tsx`, `PageHeader.tsx`, `Pagination.tsx`, `RoleBadge.tsx`, `SearchInput.tsx`, `ThemeToggle.tsx`, `ToastContainer.tsx`.
   - Módulos por dominio:
     - `auth/`: `LoginForm.tsx`, `QuickLoginCards.tsx`.
     - `customers/` (barrel `index.ts`): `CustomerForm.tsx`, `CustomerModal.tsx`, `CustomersTable.tsx`, `CustomerTableRow.tsx`, `CustomerSubWizard.tsx`.
     - `endpoints/`: `EndpointCard.tsx`, `EndpointSection.tsx`.
+    - `invoices/`: `InvoiceDetailModal.tsx`, `InvoiceForm.tsx`, `InvoiceModal.tsx`, `InvoiceStatusBadge.tsx`, `InvoiceTableRow.tsx`, `InvoicesTable.tsx`.
     - `layout/`: `Navbar.tsx`, `NavbarUserMenu.tsx`, `Footer.tsx`.
     - `users/` (barrel `index.ts`): `RoleSelector.tsx`, `UserForm.tsx`, `UserModal.tsx`, `UsersTable.tsx`, `UserTableRow.tsx`, `UserSubWizard.tsx`.
-    - `wizard/`: `WizardApp.tsx`, `WizardStepper.tsx`, `WizardNavigation.tsx`, `WizardStep1Health.tsx`, `WizardStep2Auth.tsx`, `WizardStep3Customers.tsx`, `WizardStep4Users.tsx`, `WizardStep5Summary.tsx`, `ArchitectureCard.tsx`, `SummaryStatusCard.tsx`.
+    - `wizard/`: `WizardApp.tsx`, `WizardStepper.tsx`, `WizardNavigation.tsx`, `WizardStep1Health.tsx`, `WizardStep2Auth.tsx`, `WizardStep3Customers.tsx`, `WizardStep4Invoices.tsx`, `WizardStep4Users.tsx`, `WizardStep5Summary.tsx`, `ArchitectureCard.tsx`, `SummaryStatusCard.tsx`.
 
 ---
 
