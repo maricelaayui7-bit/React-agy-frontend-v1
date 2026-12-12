@@ -1,10 +1,11 @@
 import React, { memo } from 'react';
-import { Edit2, Mail, Phone, Trash2 } from 'lucide-react';
+import { Edit2, Mail, Phone, Receipt, Trash2 } from 'lucide-react';
 import type { CustomerDto } from '../../types';
 
 interface CustomerTableRowProps {
   customer: CustomerDto;
   isAdmin: boolean;
+  onViewInvoices?: (customer: CustomerDto) => void;
   onEdit?: (customer: CustomerDto) => void;
   onDelete: (customer: CustomerDto) => void;
   compact?: boolean;
@@ -13,12 +14,14 @@ interface CustomerTableRowProps {
 export const CustomerTableRow: React.FC<CustomerTableRowProps> = memo(({
   customer,
   isAdmin,
+  onViewInvoices,
   onEdit,
   onDelete,
   compact = false,
 }) => {
   const cellPadding = compact ? 'px-4 py-3' : 'px-6 py-4';
   const fullName = `${customer.name} ${customer.lastname}`;
+  const showActions = isAdmin || !!onViewInvoices;
 
   return (
     <tr className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
@@ -50,10 +53,21 @@ export const CustomerTableRow: React.FC<CustomerTableRowProps> = memo(({
           <span className="text-xs text-slate-400 dark:text-slate-500 italic">No registrado</span>
         )}
       </td>
-      {isAdmin && (
+      {showActions && (
         <td className={`${cellPadding} text-right`}>
           <div className="flex items-center justify-end gap-1.5">
-            {onEdit && (
+            {onViewInvoices && (
+              <button
+                type="button"
+                onClick={() => onViewInvoices(customer)}
+                aria-label={`Ver facturas de ${fullName}`}
+                title="Ver facturas del cliente"
+                className="p-1.5 text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
+              >
+                <Receipt className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+            {isAdmin && onEdit && (
               <button
                 type="button"
                 onClick={() => onEdit(customer)}
@@ -64,15 +78,17 @@ export const CustomerTableRow: React.FC<CustomerTableRowProps> = memo(({
                 <Edit2 className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => onDelete(customer)}
-              aria-label={`Eliminar cliente ${fullName}`}
-              title={compact ? 'Eliminar cliente (ROLE_ADMIN)' : 'Eliminar cliente'}
-              className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4" aria-hidden="true" />
-            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => onDelete(customer)}
+                aria-label={`Eliminar cliente ${fullName}`}
+                title={compact ? 'Eliminar cliente (ROLE_ADMIN)' : 'Eliminar cliente'}
+                className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </td>
       )}

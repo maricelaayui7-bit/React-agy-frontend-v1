@@ -1,5 +1,5 @@
 import React from 'react';
-import { Server, ShieldCheck, KeyRound, Code2 } from 'lucide-react';
+import { Server, ShieldCheck, KeyRound, Code2, Receipt } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { EndpointSection } from '../components/endpoints/EndpointSection';
 import type { EndpointItem } from '../components/endpoints/EndpointCard';
@@ -113,6 +113,80 @@ const USER_ENDPOINTS: EndpointItem[] = [
   },
 ];
 
+const INVOICE_ENDPOINTS: EndpointItem[] = [
+  {
+    method: 'GET',
+    path: '/api/invoices',
+    description: 'Lista todas las facturas con cliente e ítems asociados.',
+    accessLabel: 'USER, ADMIN',
+    accessVariant: 'auth',
+    statusCodes: '200, 401, 403',
+  },
+  {
+    method: 'GET',
+    path: '/api/invoices/page',
+    description: (
+      <>
+        Lista paginada de facturas con soporte para <code>page</code>, <code>size</code>, <code>sort</code> y filtro{' '}
+        <code>search</code>.
+      </>
+    ),
+    codeSnippet: 'Params: ?page=0&size=10&sort=issuedAt,desc&search=FAC',
+    accessLabel: 'USER, ADMIN',
+    accessVariant: 'auth',
+    statusCodes: '200, 401, 403',
+  },
+  {
+    method: 'GET',
+    path: '/api/invoices/{id}',
+    description: 'Obtiene el detalle completo de una factura por su ID.',
+    accessLabel: 'USER, ADMIN',
+    accessVariant: 'auth',
+    statusCodes: '200, 404',
+  },
+  {
+    method: 'GET',
+    path: '/api/invoices/number/{invoiceNumber}',
+    description: 'Busca una factura por su número único (ej. FAC-2026-0001).',
+    accessLabel: 'USER, ADMIN',
+    accessVariant: 'auth',
+    statusCodes: '200, 404',
+  },
+  {
+    method: 'GET',
+    path: '/api/customers/{customerId}/invoices',
+    description: 'Obtiene las facturas emitidas para un cliente específico.',
+    accessLabel: 'USER, ADMIN',
+    accessVariant: 'auth',
+    statusCodes: '200, 404',
+  },
+  {
+    method: 'POST',
+    path: '/api/invoices',
+    description:
+      'Crea una nueva factura con sus ítems y calcula el total automáticamente en el servidor.',
+    accessLabel: 'ROLE_ADMIN',
+    accessVariant: 'admin',
+    statusCodes: '201, 400, 403, 404',
+  },
+  {
+    method: 'PUT',
+    path: '/api/invoices/{id}',
+    description: 'Actualiza cabecera, estado e ítems de una factura existente.',
+    accessLabel: 'ROLE_ADMIN',
+    accessVariant: 'admin',
+    statusCodes: '200, 400, 403, 404',
+  },
+  {
+    method: 'DELETE',
+    path: '/api/invoices/{id}',
+    description: 'Elimina una factura y sus ítems asociados.',
+    accessLabel: 'ROLE_ADMIN',
+    accessVariant: 'admin',
+    statusCodes: '200, 403, 404',
+  },
+];
+
 export const EndpointsPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8">
@@ -145,6 +219,12 @@ export const EndpointsPage: React.FC = () => {
         icon={Code2}
         title="Gestión de Clientes (/api/customers)"
         endpoints={CUSTOMER_ENDPOINTS}
+      />
+
+      <EndpointSection
+        icon={Receipt}
+        title="Sistema de Facturación (/api/invoices)"
+        endpoints={INVOICE_ENDPOINTS}
       />
 
       <EndpointSection

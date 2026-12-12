@@ -8,6 +8,7 @@ interface CustomersTableProps {
   loading: boolean;
   isAuthenticated: boolean;
   isAdmin: boolean;
+  onViewInvoices?: (customer: CustomerDto) => void;
   onEdit?: (customer: CustomerDto) => void;
   onDelete: (customer: CustomerDto) => void;
   compact?: boolean;
@@ -19,6 +20,7 @@ export const CustomersTable: React.FC<CustomersTableProps> = ({
   loading,
   isAuthenticated,
   isAdmin,
+  onViewInvoices,
   onEdit,
   onDelete,
   compact = false,
@@ -29,7 +31,7 @@ export const CustomersTable: React.FC<CustomersTableProps> = ({
     { key: 'name', label: compact ? 'Nombre Completo' : 'Cliente' },
     { key: 'email', label: compact ? 'Email' : 'Contacto' },
     { key: 'phone', label: 'Teléfono' },
-    ...(isAdmin ? [{ key: 'actions', label: 'Acciones', align: 'right' as const }] : []),
+    ...(isAdmin || onViewInvoices ? [{ key: 'actions', label: 'Acciones', align: 'right' as const }] : []),
   ];
 
   const emptyMessage = isAuthenticated
@@ -55,6 +57,7 @@ export const CustomersTable: React.FC<CustomersTableProps> = ({
           key={customer.id}
           customer={customer}
           isAdmin={isAdmin}
+          onViewInvoices={onViewInvoices}
           onEdit={onEdit}
           onDelete={onDelete}
           compact={compact}

@@ -59,7 +59,7 @@ export const WizardStep2Auth: React.FC<Step2Props> = ({ onNext, onPrev }) => {
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                Paso 2 de 5
+                Paso 2 de 6
               </span>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">Autenticación y Control de Roles (RBAC)</h2>
             </div>

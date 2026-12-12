@@ -14,6 +14,29 @@ export interface CustomerDto {
   phone?: string | null;
 }
 
+export type InvoiceStatus = 'DRAFT' | 'PENDING' | 'PAID' | 'OVERDUE' | 'CANCELLED';
+
+export interface InvoiceItemDto {
+  id?: number | null;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal?: number;
+}
+
+export interface InvoiceDto {
+  id?: number | null;
+  customerId: number;
+  customerName?: string | null;
+  invoiceNumber: string;
+  description?: string | null;
+  total?: number;
+  status?: InvoiceStatus;
+  issuedAt?: string | null;
+  dueAt?: string | null;
+  items: InvoiceItemDto[];
+}
+
 export interface PageResponse<T> {
   content: T[];
   totalElements: number;
@@ -57,7 +80,7 @@ export interface BackendHealth {
   components?: Record<string, { status: string; details?: unknown }>;
 }
 
-export type WizardStepId = 'health' | 'auth' | 'customers' | 'users' | 'summary';
+export type WizardStepId = 'health' | 'auth' | 'customers' | 'invoices' | 'users' | 'summary';
 
 export interface WizardStep {
   id: WizardStepId;

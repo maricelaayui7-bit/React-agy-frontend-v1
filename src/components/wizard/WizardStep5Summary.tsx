@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Users, UserCheck, ShieldCheck, ExternalLink, Code2, Sparkles, Server } from 'lucide-react';
+import { Users, Receipt, UserCheck, ShieldCheck, ExternalLink, Code2, Sparkles, Server } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { SummaryStatusCard } from './SummaryStatusCard';
@@ -27,7 +27,7 @@ export const WizardStep5Summary: React.FC<Step5Props> = ({ onPrev, onRestart }) 
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                Paso 5 de 5
+                Paso 6 de 6
               </span>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">Resumen y Conexión Completada</h2>
             </div>
@@ -83,7 +83,7 @@ export const WizardStep5Summary: React.FC<Step5Props> = ({ onPrev, onRestart }) 
             Explora las Vistas de Gestión Completas
           </h3>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <NavLink
               to="/customers"
               className="p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50/20 dark:hover:bg-indigo-950/20 transition-all flex flex-col justify-between group shadow-xs"
@@ -99,6 +99,25 @@ export const WizardStep5Summary: React.FC<Step5Props> = ({ onPrev, onRestart }) 
               </div>
               <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                 <span>Abrir Clientes</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </div>
+            </NavLink>
+
+            <NavLink
+              to="/invoices"
+              className="p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-400 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 transition-all flex flex-col justify-between group shadow-xs"
+            >
+              <div>
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                  <Receipt className="w-5 h-5" />
+                </div>
+                <h4 className="font-bold text-slate-900 dark:text-white text-sm">Sistema de Facturación</h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Facturas paginadas, filtros por cliente/estado, detalle de ítems y emisión.
+                </p>
+              </div>
+              <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <span>Abrir Facturación</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </div>
             </NavLink>

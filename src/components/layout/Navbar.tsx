@@ -7,6 +7,7 @@ import { NavbarUserMenu } from './NavbarUserMenu';
 import {
   Wand2,
   Users,
+  Receipt,
   UserCheck,
   Server,
   Layers,
@@ -78,6 +79,11 @@ export const Navbar: React.FC = () => {
               <span>Clientes</span>
             </NavLink>
 
+            <NavLink to="/invoices" className={navLinkClass}>
+              <Receipt className="w-4 h-4" aria-hidden="true" />
+              <span>Facturación</span>
+            </NavLink>
+
             {isAdmin && (
               <NavLink to="/users" className={navLinkClass}>
                 <UserCheck className="w-4 h-4" aria-hidden="true" />
@@ -129,6 +135,10 @@ export const Navbar: React.FC = () => {
             <NavLink to="/customers" onClick={closeMobileMenu} className={navLinkClass}>
               <Users className="w-4 h-4" aria-hidden="true" />
               <span>Clientes</span>
+            </NavLink>
+            <NavLink to="/invoices" onClick={closeMobileMenu} className={navLinkClass}>
+              <Receipt className="w-4 h-4" aria-hidden="true" />
+              <span>Facturación</span>
             </NavLink>
             {isAdmin && (
               <NavLink to="/users" onClick={closeMobileMenu} className={navLinkClass}>

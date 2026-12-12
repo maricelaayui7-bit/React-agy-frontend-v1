@@ -13,6 +13,9 @@ const WizardApp = lazy(() =>
 const CustomersPage = lazy(() =>
   import('./pages/CustomersPage').then((m) => ({ default: m.CustomersPage }))
 );
+const InvoicesPage = lazy(() =>
+  import('./pages/InvoicesPage').then((m) => ({ default: m.InvoicesPage }))
+);
 const UsersPage = lazy(() =>
   import('./pages/UsersPage').then((m) => ({ default: m.UsersPage }))
 );
@@ -66,6 +69,7 @@ function AppLayout() {
           <Routes>
             <Route path="/" element={<WizardApp />} />
             <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/invoices" element={<InvoicesPage />} />
             <Route path="/users" element={<UsersPage />} />
             <Route path="/endpoints" element={<EndpointsPage />} />
             <Route path="/login" element={<LoginPage />} />

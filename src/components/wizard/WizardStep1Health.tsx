@@ -58,7 +58,7 @@ export const WizardStep1Health: React.FC<Step1Props> = ({ onNext }) => {
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                Paso 1 de 5
+                Paso 1 de 6
               </span>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">Diagnóstico del Backend Spring Boot</h2>
             </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useDeferredValue } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { Users, UserPlus, RefreshCw, LogIn } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { extractErrorMessage } from '../api/client';
@@ -15,6 +15,7 @@ import { CustomerModal } from '../components/customers/CustomerModal';
 import { CustomersTable } from '../components/customers/CustomersTable';
 
 export const CustomersPage: React.FC = () => {
+  const navigate = useNavigate();
   const { isAuthenticated, isAdmin } = useAuthStore(
     useShallow((s) => ({
       isAuthenticated: s.isAuthenticated,
@@ -76,6 +77,15 @@ export const CustomersPage: React.FC = () => {
     setSelectedCustomer(customer);
     setModalOpen(true);
   }, []);
+
+  const handleViewInvoices = useCallback(
+    (customer: CustomerDto) => {
+      if (customer.id) {
+        navigate(`/invoices?customerId=${customer.id}`);
+      }
+    },
+    [navigate]
+  );
 
   const handleSaveCustomer = async (data: CustomerDto) => {
     if (selectedCustomer?.id) {
@@ -220,6 +230,7 @@ export const CustomersPage: React.FC = () => {
           loading={loading}
           isAuthenticated={isAuthenticated}
           isAdmin={isAdmin}
+          onViewInvoices={handleViewInvoices}
           onEdit={handleOpenEdit}
           onDelete={handleRequestDelete}
         />

@@ -125,7 +125,7 @@ export const WizardStep4Users: React.FC<Step4Props> = ({ onNext, onPrev }) => {
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                Paso 4 de 5 (Solo ADMIN)
+                Paso 5 de 6 (Solo ADMIN)
               </span>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">Módulo de Usuarios y Roles (/api/users)</h2>
             </div>
@@ -199,7 +199,7 @@ export const WizardStep4Users: React.FC<Step4Props> = ({ onNext, onPrev }) => {
           </div>
         )}
 
-        <WizardNavigation onPrev={onPrev} onNext={onNext} nextLabel="Continuar al Paso 5: Resumen & Vistas" />
+        <WizardNavigation onPrev={onPrev} onNext={onNext} nextLabel="Continuar al Paso 6: Resumen & Vistas" />
       </div>
 
       <ConfirmDialog

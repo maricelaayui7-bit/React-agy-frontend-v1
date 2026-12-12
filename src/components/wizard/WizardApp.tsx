@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Server, Lock, Users, UserCheck, CheckCircle2 } from 'lucide-react';
+import { Server, Lock, Users, Receipt, UserCheck, CheckCircle2 } from 'lucide-react';
 import { WizardStepper, type WizardStepItem } from './WizardStepper';
 import { WizardStep1Health } from './WizardStep1Health';
 import { WizardStep2Auth } from './WizardStep2Auth';
 import { WizardStep3Customers } from './WizardStep3Customers';
+import { WizardStep4Invoices } from './WizardStep4Invoices';
 import { WizardStep4Users } from './WizardStep4Users';
 import { WizardStep5Summary } from './WizardStep5Summary';
 
@@ -11,8 +12,9 @@ const STEPS: WizardStepItem[] = [
   { id: 1, title: 'Diagnóstico', subtitle: 'Conexión Spring Boot', icon: Server },
   { id: 2, title: 'Autenticación', subtitle: 'Cookies & Roles', icon: Lock },
   { id: 3, title: 'Clientes', subtitle: 'CRUD & Jakarta', icon: Users },
-  { id: 4, title: 'Usuarios', subtitle: 'Gestión ADMIN', icon: UserCheck },
-  { id: 5, title: 'Resumen', subtitle: 'Vistas Finales', icon: CheckCircle2 },
+  { id: 4, title: 'Facturación', subtitle: 'Facturas & Ítems', icon: Receipt },
+  { id: 5, title: 'Usuarios', subtitle: 'Gestión ADMIN', icon: UserCheck },
+  { id: 6, title: 'Resumen', subtitle: 'Vistas Finales', icon: CheckCircle2 },
 ];
 
 export const WizardApp: React.FC = () => {
@@ -40,11 +42,14 @@ export const WizardApp: React.FC = () => {
           <WizardStep3Customers onNext={() => setCurrentStep(4)} onPrev={() => setCurrentStep(2)} />
         )}
         {currentStep === 4 && (
-          <WizardStep4Users onNext={() => setCurrentStep(5)} onPrev={() => setCurrentStep(3)} />
+          <WizardStep4Invoices onNext={() => setCurrentStep(5)} onPrev={() => setCurrentStep(3)} />
         )}
         {currentStep === 5 && (
+          <WizardStep4Users onNext={() => setCurrentStep(6)} onPrev={() => setCurrentStep(4)} />
+        )}
+        {currentStep === 6 && (
           <WizardStep5Summary
-            onPrev={() => setCurrentStep(4)}
+            onPrev={() => setCurrentStep(5)}
             onRestart={() => setCurrentStep(1)}
           />
         )}

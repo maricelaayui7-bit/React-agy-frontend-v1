@@ -9,6 +9,7 @@ interface ModalShellProps {
   subtitle: string;
   icon: React.ReactNode;
   iconBgClass?: string;
+  maxWidthClass?: string;
   scrollable?: boolean;
   children: React.ReactNode;
 }
@@ -20,6 +21,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   subtitle,
   icon,
   iconBgClass = 'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-400',
+  maxWidthClass = 'max-w-lg',
   scrollable = false,
   children,
 }) => {
@@ -39,7 +41,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-scaleUp ${
+        className={`bg-white dark:bg-slate-900 rounded-2xl ${maxWidthClass} w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-scaleUp ${
           scrollable ? 'max-h-[90vh] flex flex-col' : ''
         }`}
       >
