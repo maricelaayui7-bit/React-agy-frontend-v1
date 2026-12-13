@@ -16,12 +16,12 @@ export const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: 60000,
 });
 
 export const actuatorClient = axios.create({
   baseURL: apiBaseOrigin ? `${apiBaseOrigin}/actuator` : '/actuator',
-  timeout: 5000,
+  timeout: 30000,
 });
 
 export function extractErrorMessage(error: unknown): string {
@@ -39,8 +39,11 @@ export function extractErrorMessage(error: unknown): string {
     if (axiosErr.response?.data?.error) {
       return `${axiosErr.response.data.error} (${axiosErr.response.status})`;
     }
+    if (axiosErr.code === 'ECONNABORTED') {
+      return 'El servidor tardó demasiado en responder. Si está alojado en Render, puede estar despertando; intenta nuevamente en unos segundos.';
+    }
     if (axiosErr.message === 'Network Error') {
-      return `No se pudo conectar con el backend de Spring Boot en ${BACKEND_BASE_URL}. ¿Está iniciado?`;
+      return `No se pudo conectar con el backend de Spring Boot en ${BACKEND_BASE_URL}. Verifica que esté iniciado y con CORS/proxy configurado.`;
     }
     return axiosErr.message || 'Error en la petición al servidor';
   }
