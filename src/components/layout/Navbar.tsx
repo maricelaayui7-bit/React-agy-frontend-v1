@@ -41,7 +41,7 @@ export const Navbar: React.FC = () => {
         <div className="flex items-center justify-between h-16 gap-3">
           {/* Logo & Brand */}
           <NavLink
-            to="/"
+            to={isAuthenticated ? '/' : '/wizard'}
             end
             onClick={closeMobileMenu}
             className="flex items-center gap-3 min-w-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
@@ -69,7 +69,7 @@ export const Navbar: React.FC = () => {
 
           {/* Desktop Navigation Links */}
           <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-1.5">
-            <NavLink to="/" end className={navLinkClass}>
+            <NavLink to={isAuthenticated ? '/' : '/wizard'} end className={navLinkClass}>
               <Wand2 className="w-4 h-4" aria-hidden="true" />
               <span>Asistente Wizard</span>
             </NavLink>
@@ -128,7 +128,7 @@ export const Navbar: React.FC = () => {
             aria-label="Navegación móvil"
             className="md:hidden py-3 border-t border-slate-100 dark:border-slate-800 space-y-1 animate-fadeIn"
           >
-            <NavLink to="/" end onClick={closeMobileMenu} className={navLinkClass}>
+            <NavLink to={isAuthenticated ? '/' : '/wizard'} end onClick={closeMobileMenu} className={navLinkClass}>
               <Wand2 className="w-4 h-4" aria-hidden="true" />
               <span>Asistente Wizard</span>
             </NavLink>

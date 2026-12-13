@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './stores/useAuthStore';
 import './stores/useThemeStore';
 import { ToastContainer } from './components/ToastContainer';
@@ -43,8 +43,34 @@ function RouteFallback() {
 }
 
 function AppLayout() {
-  const { pathname } = useLocation();
-  const isLoginPage = pathname === '/login';
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#090b14] text-slate-800 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg"
+        >
+          Saltar al contenido principal
+        </a>
+
+        <div className="fixed top-4 right-4 z-50">
+          <ThemeToggle />
+        </div>
+        <ToastContainer />
+
+        <main id="main-content" className="flex-1">
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
+            </Routes>
+          </Suspense>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white transition-colors duration-200">
@@ -55,24 +81,19 @@ function AppLayout() {
         Saltar al contenido principal
       </a>
 
-      {isLoginPage ? (
-        <div className="fixed top-4 right-4 z-50">
-          <ThemeToggle />
-        </div>
-      ) : (
-        <Navbar />
-      )}
+      <Navbar />
       <ToastContainer />
 
       <main id="main-content" className="flex-1">
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<WizardApp />} />
+            <Route path="/wizard" element={<WizardApp />} />
             <Route path="/customers" element={<CustomersPage />} />
             <Route path="/invoices" element={<InvoicesPage />} />
             <Route path="/users" element={<UsersPage />} />
             <Route path="/endpoints" element={<EndpointsPage />} />
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login" element={<Navigate to="/" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

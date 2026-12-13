@@ -6,6 +6,7 @@ import type { LoginRequest, UserDto } from '../types';
 interface AuthState {
   user: UserDto | null;
   loading: boolean;
+  checkingSession: boolean;
   error: string | null;
   isAuthenticated: boolean;
   isAdmin: boolean;
@@ -27,27 +28,28 @@ function deriveRoleFlags(user: UserDto | null) {
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
-  loading: true,
+  loading: false,
+  checkingSession: true,
   error: null,
   isAuthenticated: false,
   isAdmin: false,
   isUser: false,
 
   checkSession: async () => {
-    set({ loading: true });
+    set({ checkingSession: true });
     try {
       const currentUser = await authApi.getMe();
       set({
         user: currentUser,
         error: null,
-        loading: false,
+        checkingSession: false,
         ...deriveRoleFlags(currentUser),
       });
       return currentUser;
     } catch {
       set({
         user: null,
-        loading: false,
+        checkingSession: false,
         ...deriveRoleFlags(null),
       });
       return null;
