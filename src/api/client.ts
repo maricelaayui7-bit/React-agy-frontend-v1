@@ -2,8 +2,16 @@ import axios from 'axios';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '../types';
 
+function normalizeBaseUrl(url?: string): string {
+  return (url ?? '').trim().replace(/\/+$/, '');
+}
+
+const apiBaseOrigin = normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL);
+export const BACKEND_BASE_URL =
+  apiBaseOrigin || normalizeBaseUrl(import.meta.env.VITE_BACKEND_URL) || 'http://localhost:8080';
+
 export const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: apiBaseOrigin ? `${apiBaseOrigin}/api` : '/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -12,7 +20,7 @@ export const apiClient = axios.create({
 });
 
 export const actuatorClient = axios.create({
-  baseURL: '/actuator',
+  baseURL: apiBaseOrigin ? `${apiBaseOrigin}/actuator` : '/actuator',
   timeout: 5000,
 });
 
@@ -32,7 +40,7 @@ export function extractErrorMessage(error: unknown): string {
       return `${axiosErr.response.data.error} (${axiosErr.response.status})`;
     }
     if (axiosErr.message === 'Network Error') {
-      return 'No se pudo conectar con el backend de Spring Boot en http://localhost:8080. ¿Está iniciado?';
+      return `No se pudo conectar con el backend de Spring Boot en ${BACKEND_BASE_URL}. ¿Está iniciado?`;
     }
     return axiosErr.message || 'Error en la petición al servidor';
   }

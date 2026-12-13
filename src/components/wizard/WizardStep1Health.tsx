@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Server, CheckCircle2, XCircle, RefreshCw, Database, ShieldCheck } from 'lucide-react';
 import { authApi } from '../../api/auth.api';
+import { BACKEND_BASE_URL } from '../../api/client';
 import type { BackendHealth } from '../../types';
 import { ArchitectureCard } from './ArchitectureCard';
 import { WizardNavigation } from './WizardNavigation';
@@ -81,7 +82,7 @@ export const WizardStep1Health: React.FC<Step1Props> = ({ onNext }) => {
           {loading ? (
             <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
               <RefreshCw className="w-5 h-5 animate-spin text-indigo-600 dark:text-indigo-400" />
-              <p className="text-sm font-medium">Verificando comunicación con http://localhost:8080/actuator/health...</p>
+              <p className="text-sm font-medium">Verificando comunicación con {BACKEND_BASE_URL}/actuator/health...</p>
             </div>
           ) : isUp ? (
             <div className="flex items-start gap-4 p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200">
@@ -120,7 +121,7 @@ export const WizardStep1Health: React.FC<Step1Props> = ({ onNext }) => {
             title="Servidor Spring Boot 4"
             description="Java 25 con Spring WebMvc, Actuator y dev proxy configurado en Vite."
             dotColorClass="bg-emerald-500"
-            badgeText="localhost:8080"
+            badgeText={BACKEND_BASE_URL.replace(/^https?:\/\//, '')}
           />
           <ArchitectureCard
             icon={ShieldCheck}
