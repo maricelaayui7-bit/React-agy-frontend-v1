@@ -24,6 +24,22 @@ export const actuatorClient = axios.create({
   timeout: 30000,
 });
 
+function formatErrorValue(errorValue: unknown): string {
+  if (typeof errorValue === 'string') {
+    return errorValue;
+  }
+  if (errorValue && typeof errorValue === 'object') {
+    const record = errorValue as Record<string, unknown>;
+    if (typeof record.message === 'string' && record.message.trim()) {
+      return record.message;
+    }
+    if (typeof record.code === 'string' && record.code.trim()) {
+      return record.code;
+    }
+  }
+  return '';
+}
+
 export function extractErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const axiosErr = error as AxiosError<ApiErrorResponse>;
@@ -36,11 +52,15 @@ export function extractErrorMessage(error: unknown): string {
     if (axiosErr.response?.data?.message) {
       return axiosErr.response.data.message;
     }
-    if (axiosErr.response?.data?.error) {
-      return `${axiosErr.response.data.error} (${axiosErr.response.status})`;
+    const rawError = formatErrorValue(axiosErr.response?.data?.error);
+    if (rawError) {
+      return `${rawError} (${axiosErr.response?.status ?? 'error'})`;
     }
-    if (axiosErr.code === 'ECONNABORTED') {
+    if (axiosErr.response?.status === 504 || axiosErr.code === 'ECONNABORTED') {
       return 'El servidor tardó demasiado en responder. Si está alojado en Render, puede estar despertando; intenta nuevamente en unos segundos.';
+    }
+    if (axiosErr.response?.status === 404) {
+      return 'No se encontró el endpoint de la API (404). Verifica la configuración del proxy o la URL del backend.';
     }
     if (axiosErr.message === 'Network Error') {
       return `No se pudo conectar con el backend de Spring Boot en ${BACKEND_BASE_URL}. Verifica que esté iniciado y con CORS/proxy configurado.`;

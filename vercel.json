@@ -1,9 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/proxy.js": {
+      "maxDuration": 60
+    }
+  },
   "rewrites": [
     {
-      "source": "/actuator/:path*",
-      "destination": "/api/__actuator/:path*"
+      "source": "/api/(?!proxy(?:/|$))(.*)",
+      "destination": "/api/proxy?__proxyPath=/api/$1"
+    },
+    {
+      "source": "/actuator/(.*)",
+      "destination": "/api/proxy?__proxyPath=/actuator/$1"
     },
     {
       "source": "/((?!api/).*)",
