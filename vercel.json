@@ -7,7 +7,7 @@
   },
   "rewrites": [
     {
-      "source": "/api/(?!proxy(?:/|$))(.*)",
+      "source": "/api/((?!proxy).*)",
       "destination": "/api/proxy?__proxyPath=/api/$1"
     },
     {
