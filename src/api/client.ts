@@ -3,12 +3,16 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '../types';
 
 function normalizeBaseUrl(url?: string): string {
-  return (url ?? '').trim().replace(/\/+$/, '');
+  return (url ?? '')
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/api$/i, '');
 }
 
 const apiBaseOrigin = normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL);
-export const BACKEND_BASE_URL =
-  apiBaseOrigin || normalizeBaseUrl(import.meta.env.VITE_BACKEND_URL) || 'http://localhost:8080';
+const configuredBackendUrl = normalizeBaseUrl(import.meta.env.VITE_BACKEND_URL);
+
+export const BACKEND_BASE_URL = apiBaseOrigin || configuredBackendUrl || 'http://localhost:8080';
 
 export const apiClient = axios.create({
   baseURL: apiBaseOrigin ? `${apiBaseOrigin}/api` : '/api',

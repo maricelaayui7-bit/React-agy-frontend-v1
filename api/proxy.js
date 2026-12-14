@@ -6,7 +6,10 @@ function resolveBackendOrigin() {
     process.env.VITE_BACKEND_URL ||
     process.env.VITE_API_BASE_URL ||
     DEFAULT_BACKEND_URL;
-  return raw.trim().replace(/\/+$/, '');
+  return raw
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/api$/i, '');
 }
 
 async function readRawBody(req) {

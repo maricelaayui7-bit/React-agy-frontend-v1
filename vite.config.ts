@@ -7,7 +7,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const backendUrl = (env.VITE_BACKEND_URL || env.VITE_API_BASE_URL || 'http://localhost:8080')
     .trim()
-    .replace(/\/+$/, '');
+    .replace(/\/+$/, '')
+    .replace(/\/api$/i, '');
 
   return {
     plugins: [

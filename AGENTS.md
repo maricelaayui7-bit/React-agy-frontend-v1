@@ -40,10 +40,11 @@ npm run preview  # Previsualización local del build en dist/
 
 ## Configuración actual
 
-- **Vite (`vite.config.ts`) & Variables de Entorno (`.env`, `src/vite-env.d.ts`)**:
+- **Vite (`vite.config.ts`) & Variables de Entorno (`.env`, `.env.example`, `.env.production`, `src/vite-env.d.ts`)**:
   - Plugins: `react()` y `tailwindcss()`.
   - Servidor en puerto `5173` con proxy hacia `VITE_BACKEND_URL` / `VITE_API_BASE_URL` (por defecto `http://localhost:8080`, `changeOrigin: true`, `secure: false`) para `/api` y `/actuator`.
-  - Variables tipadas en `src/vite-env.d.ts`: `VITE_BACKEND_URL` y `VITE_API_BASE_URL`.
+  - `.env` configura `VITE_BACKEND_URL`, `VITE_API_BASE_URL` y `BACKEND_URL`; `.env.production` fija `VITE_BACKEND_URL` al backend en Render manteniendo `VITE_API_BASE_URL=` vacío para usar `api/proxy.js`.
+  - Variables tipadas en `src/vite-env.d.ts`: `VITE_BACKEND_URL` y `VITE_API_BASE_URL`. `client.ts`, `vite.config.ts` y `api/proxy.js` normalizan barras finales y un posible sufijo `/api`.
 - **Despliegue y Proxy Serverless en Vercel (`vercel.json`, `api/proxy.js`)**:
   - `vercel.json` configura `maxDuration: 60` para `api/proxy.js`, rewrites de `/api/((?!proxy).*)` y `/actuator/(.*)` hacia `/api/proxy?__proxyPath=...`, y fallback SPA `/((?!api/).*)` hacia `/index.html`.
   - `api/proxy.js` reenvía peticiones al backend configurado en `BACKEND_URL` / `VITE_BACKEND_URL` / `VITE_API_BASE_URL` (por defecto el servicio en Render), preserva cabeceras clave y reescribe `Set-Cookie` eliminando `Domain` (y atributos HTTPS en entornos locales HTTP).

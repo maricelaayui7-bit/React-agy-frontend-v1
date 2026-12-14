@@ -33,10 +33,11 @@ Repositorio remoto: [`React-agy-frontend-v1`](https://github.com/maricelaayui7-b
 
 ## 🚀 Puesta en Marcha
 
-### 1. Variables de entorno (`.env`)
-Configura en `.env` (o en las variables de entorno de Vercel):
-- `VITE_BACKEND_URL=http://localhost:8080` (destino del proxy de Vite en desarrollo).
-- `VITE_API_BASE_URL=` (vacío para usar el proxy `/api` y `/actuator`; en producción Vercel usa `api/proxy.js` y `BACKEND_URL`).
+### 1. Variables de entorno (`.env`, `.env.example`, `.env.production`)
+Configura en `.env` (puedes tomar `.env.example` como plantilla) o en las variables de entorno de Vercel:
+- `VITE_BACKEND_URL=http://localhost:8080` (destino del proxy de Vite en desarrollo; en `.env.production` apunta a `https://spring-agy-backend-v1-joy8.onrender.com`).
+- `VITE_API_BASE_URL=` (opcional para peticiones directas desde `src/api/client.ts`; déjalo vacío para usar el proxy `/api` y `/actuator` en local y Vercel).
+- `BACKEND_URL=https://spring-agy-backend-v1-joy8.onrender.com` (origen del backend usado por `api/proxy.js` en Vercel).
 
 ### 2. Iniciar el Backend Spring Boot (`3-spring-api`)
 En una terminal:
