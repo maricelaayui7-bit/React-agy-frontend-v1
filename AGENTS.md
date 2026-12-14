@@ -40,9 +40,14 @@ npm run preview  # Previsualización local del build en dist/
 
 ## Configuración actual
 
-- **Vite (`vite.config.ts`)**:
+- **Vite (`vite.config.ts`) & Variables de Entorno (`.env`, `src/vite-env.d.ts`)**:
   - Plugins: `react()` y `tailwindcss()`.
-  - Servidor en puerto `5173` con proxy hacia `http://localhost:8080` (`changeOrigin: true`, `secure: false`) para `/api` y `/actuator`.
+  - Servidor en puerto `5173` con proxy hacia `VITE_BACKEND_URL` / `VITE_API_BASE_URL` (por defecto `http://localhost:8080`, `changeOrigin: true`, `secure: false`) para `/api` y `/actuator`.
+  - Variables tipadas en `src/vite-env.d.ts`: `VITE_BACKEND_URL` y `VITE_API_BASE_URL`.
+- **Despliegue y Proxy Serverless en Vercel (`vercel.json`, `api/proxy.js`)**:
+  - `vercel.json` configura `maxDuration: 60` para `api/proxy.js`, rewrites de `/api/((?!proxy).*)` y `/actuator/(.*)` hacia `/api/proxy?__proxyPath=...`, y fallback SPA `/((?!api/).*)` hacia `/index.html`.
+  - `api/proxy.js` reenvía peticiones al backend configurado en `BACKEND_URL` / `VITE_BACKEND_URL` / `VITE_API_BASE_URL` (por defecto el servicio en Render), preserva cabeceras clave y reescribe `Set-Cookie` eliminando `Domain` (y atributos HTTPS en entornos locales HTTP).
+- **Repositorio remoto**: `React-agy-frontend-v1` (rama remota `main`).
 - **TypeScript (`tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`)**:
   - `tsconfig.app.json` (`include: ["src"]`): `target: "es2023"`, `module: "esnext"`, `moduleResolution: "bundler"`, `jsx: "react-jsx"`, `allowImportingTsExtensions: true`, `noEmit: true`.
   - `tsconfig.node.json` (`include: ["vite.config.ts"]`): `target: "es2023"`, `module: "nodenext"`, `types: ["node"]`.
@@ -61,23 +66,25 @@ npm run preview  # Previsualización local del build en dist/
 ## Rutas actuales de la aplicación
 
 ### Rutas SPA (`src/App.tsx` con `BrowserRouter`)
-Al iniciar `App`, se ejecuta `useAuthStore.checkSession()` y se renderiza `AppLayout` (`Navbar`, `ToastContainer`, `<main>`, `Footer`), excepto en `/login`, donde se oculta `Navbar` y se muestra `ThemeToggle` flotante.
+Al iniciar `App`, se ejecuta `useAuthStore.checkSession()` y se renderiza `AppLayout`:
+- **Si `!isAuthenticated`**: oculta `Navbar` y `Footer`, muestra `ThemeToggle` flotante y `ToastContainer`, renderiza `/login` (`LoginPage`) y redirige cualquier otra ruta (`*`) a `/login`.
+- **Si `isAuthenticated`**: renderiza `Navbar`, `ToastContainer`, `<main>` y `Footer` con las rutas protegidas de la aplicación.
 
 | Ruta | Componente | Acceso / Comportamiento |
 |---|---|---|
-| `/` | `WizardApp` | Público; asistente paso a paso (`Diagnóstico`, `Autenticación`, `Clientes`, `Facturación`, `Usuarios`, `Resumen`). |
+| `/` y `/wizard` | `WizardApp` | Requiere sesión iniciada; asistente paso a paso (`Diagnóstico`, `Autenticación`, `Clientes`, `Facturación`, `Usuarios`, `Resumen`). |
 | `/customers` | `CustomersPage` | Consulta paginada para usuarios autenticados (`ROLE_USER` / `ROLE_ADMIN`); alta, edición y eliminación para `ROLE_ADMIN`. |
 | `/invoices` | `InvoicesPage` | Consulta paginada, búsqueda, filtro por cliente (`?customerId=`) y detalle de ítems para usuarios autenticados; alta, edición y eliminación para `ROLE_ADMIN`. |
 | `/users` | `UsersPage` | Gestión de usuarios y roles restringida a `ROLE_ADMIN` (enlace en `Navbar` visible solo si `isAdmin`). |
 | `/endpoints` | `EndpointsPage` | Catálogo interactivo de endpoints REST del backend. |
-| `/login` | `LoginPage` | Inicio de sesión (formulario + accesos rápidos); redirige a `/` tras autenticar. |
-| `*` | `NotFoundPage` | Vista 404 con enlace de retorno a `/`. |
+| `/login` | `LoginPage` | Inicio de sesión (formulario + accesos rápidos); si ya está autenticado redirige a `/`. |
+| `*` | `NotFoundPage` | Vista 404 con enlace de retorno a `/` (o redirección a `/login` si no hay sesión). |
 
 ### Endpoints API consumidos (`src/api/`)
-- **`actuatorClient`** (`baseURL: '/actuator'`, `timeout: 5000`):
+- **`actuatorClient`** (`baseURL`: `${VITE_API_BASE_URL}/actuator` o `/actuator`, `timeout: 30000`):
   - `GET /health` (`authApi.checkHealth`)
-- **`apiClient`** (`baseURL: '/api'`, `withCredentials: true`, `timeout: 10000`):
-  - `authApi` (`src/api/auth.api.ts`): `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`.
+- **`apiClient`** (`baseURL`: `${VITE_API_BASE_URL}/api` o `/api`, `withCredentials: true`, `timeout: 60000`):
+  - `authApi` (`src/api/auth.api.ts`): `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` (con normalización de roles y usuario).
   - `customerApi` (`src/api/customer.api.ts`): `GET /customers`, `GET /customers/page`, `GET /customers/{id}`, `GET /customers/email/{email}`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}`.
   - `invoiceApi` (`src/api/invoice.api.ts`): `GET /invoices`, `GET /invoices/page`, `GET /invoices/{id}`, `GET /invoices/number/{invoiceNumber}`, `GET /customers/{customerId}/invoices`, `POST /invoices`, `POST /customers/{customerId}/invoices`, `PUT /invoices/{id}`, `PUT /customers/{customerId}/invoices/{invoiceId}`, `DELETE /invoices/{id}`, `DELETE /customers/{customerId}/invoices/{invoiceId}`.
   - `userApi` (`src/api/user.api.ts`): `GET /users`, `GET /users/{id}`, `POST /users`, `PUT /users/{id}`, `DELETE /users/{id}`.

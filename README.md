@@ -1,12 +1,18 @@
 # 4-react-app (Spring Boot + React 19 Client)
 
-Frontend moderno desarrollado con **React 19**, **Vite 8**, **TypeScript** y **Tailwind CSS v4**, diseñado para interactuar de forma segura con la API REST de Spring Boot (`3-spring-api`) respaldada por **PostgreSQL (Supabase)**.
+## 📌 Descripción Resumen
+
+Cliente SPA moderno construido con **React 19**, **Vite 8**, **TypeScript** y **Tailwind CSS v4** para consumir de forma segura la API REST de Spring Boot (`3-spring-api`) respaldada por **PostgreSQL (Supabase)**. Incluye flujo de inicio de sesión protegido, asistente interactivo de 6 pasos, administración completa de **Clientes**, **Facturación** y **Usuarios (RBAC)**, además de proxy serverless en **Vercel** (`api/proxy.js` + `vercel.json`) para despliegue en producción contra el backend en **Render**.
+
+Repositorio remoto: [`React-agy-frontend-v1`](https://github.com/maricelaayui7-bit/React-agy-frontend-v1)
 
 ---
 
 ## 🌟 Características Principales
 
-- 🧙 **Asistente Wizard Paso a Paso (6 pasos)**:
+- 🔐 **Acceso Protegido por Autenticación (`/login`)**:
+  - Al ingresar sin sesión activa, la aplicación muestra únicamente la pantalla de inicio de sesión con formulario validado y accesos rápidos de prueba (`ROLE_ADMIN` y `ROLE_USER`).
+- 🧙 **Asistente Wizard Paso a Paso (6 pasos, `/` y `/wizard`)**:
   - **Paso 1: Diagnóstico de Conexión**: Comprobación en vivo del estado del backend (`/actuator/health`), tiempo de respuesta y conexión a PostgreSQL (Supabase).
   - **Paso 2: Autenticación & Roles**: Pruebas con 1 clic para perfiles predeterminados (`ROLE_ADMIN` y `ROLE_USER`) y visualización de cookies seguras.
   - **Paso 3: Módulo de Clientes**: Consulta y asistente paso a paso de registro de clientes con validación Jakarta/Zod (longitud, formato de correo y unicidad).
@@ -17,16 +23,22 @@ Frontend moderno desarrollado con **React 19**, **Vite 8**, **TypeScript** y **T
 - 🧾 **Gestión Completa de Facturación (`/invoices`)**: Tabla paginada con búsqueda, filtro por cliente (`?customerId=`) y estado, ordenamiento, modal de detalle de ítems y formulario CRUD para `ROLE_ADMIN`.
 - 🛡️ **Gestión de Usuarios y Roles (`/users`, RBAC)**: Vista administrativa para asignar roles `ROLE_USER` y `ROLE_ADMIN` evitando auto-eliminación accidental.
 - 📑 **Catálogo Interactivo de Endpoints (`/endpoints`)**: Resumen visual de todas las rutas REST del backend, DTOs y códigos HTTP.
-- 🍪 **Seguridad Robusta con HttpOnly Cookies**:
-  - El token JWT se almacena exclusivamente en cookies `HttpOnly` con directiva `SameSite=Lax`.
-  - El frontend utiliza Axios configurado con `withCredentials: true`.
-  - En desarrollo, el proxy de Vite (`/api` &rarr; `http://localhost:8080`) resuelve las llamadas sin restricciones CORS ni riesgo de robo de tokens (XSS).
+- 🍪 **Seguridad Robusta con HttpOnly Cookies y Proxy Vercel/Vite**:
+  - El token JWT se almacena exclusivamente en cookies `HttpOnly` gestionadas por el backend.
+  - El frontend utiliza Axios configurado con `withCredentials: true` y normalización de errores/respuestas (`src/api/client.ts`, `src/api/auth.api.ts`).
+  - En desarrollo, el proxy de Vite (`/api` y `/actuator` &rarr; `VITE_BACKEND_URL`, por defecto `http://localhost:8080`) evita problemas de CORS.
+  - En producción (Vercel), `vercel.json` redirige `/api/*` y `/actuator/*` hacia la función serverless `api/proxy.js`, que reenvía peticiones al backend en Render y adapta las cabeceras `Set-Cookie`.
 
 ---
 
 ## 🚀 Puesta en Marcha
 
-### 1. Iniciar el Backend Spring Boot (`3-spring-api`)
+### 1. Variables de entorno (`.env`)
+Configura en `.env` (o en las variables de entorno de Vercel):
+- `VITE_BACKEND_URL=http://localhost:8080` (destino del proxy de Vite en desarrollo).
+- `VITE_API_BASE_URL=` (vacío para usar el proxy `/api` y `/actuator`; en producción Vercel usa `api/proxy.js` y `BACKEND_URL`).
+
+### 2. Iniciar el Backend Spring Boot (`3-spring-api`)
 En una terminal:
 ```bash
 cd ../3-spring-api
@@ -34,7 +46,7 @@ cd ../3-spring-api
 ```
 El backend estará disponible en `http://localhost:8080`.
 
-### 2. Iniciar el Frontend React (`4-react-app`)
+### 3. Iniciar el Frontend React (`4-react-app`)
 En otra terminal:
 ```bash
 npm install
@@ -48,8 +60,8 @@ La aplicación abrirá en `http://localhost:5173`.
 
 | Perfil | Email | Contraseña | Roles | Permisos |
 |---|---|---|---|---|
-| **Administrador** | `admin@example.com` | `admin123` | `ROLE_ADMIN`, `ROLE_USER` | Acceso total: CRUD Clientes + Gestión Usuarios |
-| **Usuario Estándar** | `user@example.com` | `user123` | `ROLE_USER` | Solo lectura de Clientes |
+| **Administrador** | `admin@example.com` | `admin123` | `ROLE_ADMIN`, `ROLE_USER` | Acceso total: CRUD Clientes, Facturación + Gestión Usuarios |
+| **Usuario Estándar** | `user@example.com` | `user123` | `ROLE_USER` | Solo lectura de Clientes y Facturas |
 
 ---
 
