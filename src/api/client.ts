@@ -10,12 +10,17 @@ function normalizeBaseUrl(url?: string): string {
 }
 
 const apiBaseOrigin = normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL);
-const configuredBackendUrl = normalizeBaseUrl(import.meta.env.VITE_BACKEND_URL);
 
-export const BACKEND_BASE_URL = apiBaseOrigin || configuredBackendUrl || 'http://localhost:8080';
+if (!apiBaseOrigin) {
+  throw new Error(
+    'Falta configurar VITE_API_BASE_URL en el archivo .env (por ejemplo, http://localhost:8080).'
+  );
+}
+
+export const BACKEND_BASE_URL = apiBaseOrigin;
 
 export const apiClient = axios.create({
-  baseURL: apiBaseOrigin ? `${apiBaseOrigin}/api` : '/api',
+  baseURL: `${BACKEND_BASE_URL}/api`,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -24,7 +29,7 @@ export const apiClient = axios.create({
 });
 
 export const actuatorClient = axios.create({
-  baseURL: apiBaseOrigin ? `${apiBaseOrigin}/actuator` : '/actuator',
+  baseURL: `${BACKEND_BASE_URL}/actuator`,
   timeout: 30000,
 });
 

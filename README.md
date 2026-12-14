@@ -26,8 +26,8 @@ Repositorio remoto: [`React-agy-frontend-v1`](https://github.com/maricelaayui7-b
 - 🍪 **Seguridad Robusta con HttpOnly Cookies y Proxy Vercel/Vite**:
   - El token JWT se almacena exclusivamente en cookies `HttpOnly` gestionadas por el backend.
   - El frontend utiliza Axios configurado con `withCredentials: true` y normalización de errores/respuestas (`src/api/client.ts`, `src/api/auth.api.ts`).
-  - En desarrollo, el proxy de Vite (`/api` y `/actuator` &rarr; `VITE_BACKEND_URL`, por defecto `http://localhost:8080`) evita problemas de CORS.
-  - En producción (Vercel), `vercel.json` redirige `/api/*` y `/actuator/*` hacia la función serverless `api/proxy.js`, que reenvía peticiones al backend en Render y adapta las cabeceras `Set-Cookie`.
+  - En desarrollo y producción, `src/api/client.ts` lee directamente `VITE_API_BASE_URL` desde `.env` / `.env.production` como origen de `apiClient` y `actuatorClient`.
+  - Si se usa el proxy de Vite en desarrollo (`/api` y `/actuator` &rarr; `VITE_API_BASE_URL`) o el proxy serverless de Vercel (`api/proxy.js`), ambos permanecen configurados como soporte opcional.
 
 ---
 
@@ -35,9 +35,8 @@ Repositorio remoto: [`React-agy-frontend-v1`](https://github.com/maricelaayui7-b
 
 ### 1. Variables de entorno (`.env`, `.env.example`, `.env.production`)
 Configura en `.env` (puedes tomar `.env.example` como plantilla) o en las variables de entorno de Vercel:
-- `VITE_BACKEND_URL=http://localhost:8080` (destino del proxy de Vite en desarrollo; en `.env.production` apunta a `https://spring-agy-backend-v1-joy8.onrender.com`).
-- `VITE_API_BASE_URL=` (opcional para peticiones directas desde `src/api/client.ts`; déjalo vacío para usar el proxy `/api` y `/actuator` en local y Vercel).
-- `BACKEND_URL=https://spring-agy-backend-v1-joy8.onrender.com` (origen del backend usado por `api/proxy.js` en Vercel).
+- `VITE_API_BASE_URL=http://localhost:8080` en `.env` (desarrollo local).
+- `VITE_API_BASE_URL=https://spring-agy-backend-v1-joy8.onrender.com` en `.env.production` (producción).
 
 ### 2. Iniciar el Backend Spring Boot (`3-spring-api`)
 En una terminal:
