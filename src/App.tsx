@@ -7,6 +7,9 @@ import { ThemeToggle } from './components/ThemeToggle';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
 const WizardApp = lazy(() =>
   import('./components/wizard/WizardApp').then((m) => ({ default: m.WizardApp }))
 );
@@ -73,7 +76,7 @@ function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#090b14] text-slate-800 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white transition-colors duration-200">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg"
@@ -87,7 +90,7 @@ function AppLayout() {
       <main id="main-content" className="flex-1">
         <Suspense fallback={<RouteFallback />}>
           <Routes>
-            <Route path="/" element={<WizardApp />} />
+            <Route path="/" element={<DashboardPage />} />
             <Route path="/wizard" element={<WizardApp />} />
             <Route path="/customers" element={<CustomersPage />} />
             <Route path="/invoices" element={<InvoicesPage />} />

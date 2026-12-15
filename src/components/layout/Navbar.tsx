@@ -5,6 +5,7 @@ import { useAuthStore } from '../../stores/useAuthStore';
 import { ThemeToggle } from '../ThemeToggle';
 import { NavbarUserMenu } from './NavbarUserMenu';
 import {
+  LayoutDashboard,
   Wand2,
   Users,
   Receipt,
@@ -36,7 +37,7 @@ export const Navbar: React.FC = () => {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs transition-colors duration-200">
+    <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#0d101d]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 shadow-xs transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-3">
           {/* Logo & Brand */}
@@ -69,9 +70,9 @@ export const Navbar: React.FC = () => {
 
           {/* Desktop Navigation Links */}
           <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-1.5">
-            <NavLink to={isAuthenticated ? '/' : '/wizard'} end className={navLinkClass}>
-              <Wand2 className="w-4 h-4" aria-hidden="true" />
-              <span>Asistente Wizard</span>
+            <NavLink to="/" end className={navLinkClass}>
+              <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
+              <span>Dashboard</span>
             </NavLink>
 
             <NavLink to="/customers" className={navLinkClass}>
@@ -93,6 +94,11 @@ export const Navbar: React.FC = () => {
                 </span>
               </NavLink>
             )}
+
+            <NavLink to="/wizard" className={navLinkClass}>
+              <Wand2 className="w-4 h-4" aria-hidden="true" />
+              <span>Wizard</span>
+            </NavLink>
 
             <NavLink to="/endpoints" className={navLinkClass}>
               <Server className="w-4 h-4" aria-hidden="true" />
@@ -128,9 +134,9 @@ export const Navbar: React.FC = () => {
             aria-label="Navegación móvil"
             className="md:hidden py-3 border-t border-slate-100 dark:border-slate-800 space-y-1 animate-fadeIn"
           >
-            <NavLink to={isAuthenticated ? '/' : '/wizard'} end onClick={closeMobileMenu} className={navLinkClass}>
-              <Wand2 className="w-4 h-4" aria-hidden="true" />
-              <span>Asistente Wizard</span>
+            <NavLink to="/" end onClick={closeMobileMenu} className={navLinkClass}>
+              <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
+              <span>Dashboard</span>
             </NavLink>
             <NavLink to="/customers" onClick={closeMobileMenu} className={navLinkClass}>
               <Users className="w-4 h-4" aria-hidden="true" />
@@ -149,6 +155,10 @@ export const Navbar: React.FC = () => {
                 </span>
               </NavLink>
             )}
+            <NavLink to="/wizard" onClick={closeMobileMenu} className={navLinkClass}>
+              <Wand2 className="w-4 h-4" aria-hidden="true" />
+              <span>Wizard</span>
+            </NavLink>
             <NavLink to="/endpoints" onClick={closeMobileMenu} className={navLinkClass}>
               <Server className="w-4 h-4" aria-hidden="true" />
               <span>Endpoints</span>
