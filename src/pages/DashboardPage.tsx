@@ -111,39 +111,38 @@ export const DashboardPage: React.FC = () => {
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-indigo-600 dark:text-indigo-400">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-cyan-600 dark:text-cyan-400">
               <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Dashboard de Seguridad</span>
+              <span>Panel de Control</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              ¡Bienvenido de nuevo,{' '}
-              <span className="bg-gradient-to-r from-indigo-500 via-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
+              Hola,{' '}
+              <span className="bg-gradient-to-r from-cyan-500 via-indigo-400 to-violet-400 bg-clip-text text-transparent">
                 {displayName}
               </span>
-              !
             </h1>
 
             <p className="max-w-2xl text-sm sm:text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">
-              Has iniciado sesión de manera segura. A continuación tienes un resumen del
-              estado del sistema y los controles de acceso.
+              Has iniciado sesión de manera segura. Supervisa desde aquí tus clientes,
+              facturas y accesos en tiempo real.
             </p>
           </div>
 
-          {/* Nivel de Acceso Badge */}
+          {/* Perfil Activo Badge */}
           <div className="inline-flex items-center gap-3.5 self-start lg:self-center shrink-0 rounded-xl border border-slate-200 dark:border-slate-700/60 bg-slate-50/90 dark:bg-[#171b31]/90 px-4 py-3.5 shadow-xs">
             <div
-              className="w-10 h-10 rounded-lg bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0"
+              className="w-10 h-10 rounded-lg bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0"
               aria-hidden="true"
             >
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Nivel de Acceso
+                Perfil Activo
               </p>
               <p className="text-sm font-bold text-slate-900 dark:text-white">
-                {isAdmin ? 'Administrador Core' : 'Usuario Estándar'}
+                {isAdmin ? 'Administrador' : 'Usuario Estándar'}
               </p>
             </div>
           </div>
