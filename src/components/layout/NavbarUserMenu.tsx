@@ -31,7 +31,7 @@ export const NavbarUserMenu: React.FC<NavbarUserMenuProps> = ({
 
   return (
     <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-      <div className="hidden xl:flex flex-col items-end">
+      <div className="hidden lg:flex flex-col items-end">
         <span className="text-sm font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
           {user.name}
         </span>
