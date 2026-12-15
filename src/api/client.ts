@@ -9,18 +9,21 @@ function normalizeBaseUrl(url?: string): string {
     .replace(/\/api$/i, '');
 }
 
-const apiBaseOrigin = normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL);
+const rawApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
 
-if (!apiBaseOrigin) {
+if (!rawApiBaseUrl) {
   throw new Error(
-    'Falta configurar VITE_API_BASE_URL en el archivo .env (por ejemplo, http://localhost:8080).'
+    'Falta configurar VITE_API_BASE_URL en el archivo .env (por ejemplo, http://localhost:8080 en local o / en producción con proxy).'
   );
 }
 
-export const BACKEND_BASE_URL = apiBaseOrigin;
+const apiBaseOrigin = normalizeBaseUrl(rawApiBaseUrl);
+const configuredBackendOrigin = normalizeBaseUrl(import.meta.env.VITE_BACKEND_URL);
+
+export const BACKEND_BASE_URL = apiBaseOrigin || configuredBackendOrigin || 'proxy (/api)';
 
 export const apiClient = axios.create({
-  baseURL: `${BACKEND_BASE_URL}/api`,
+  baseURL: apiBaseOrigin ? `${apiBaseOrigin}/api` : '/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -29,7 +32,7 @@ export const apiClient = axios.create({
 });
 
 export const actuatorClient = axios.create({
-  baseURL: `${BACKEND_BASE_URL}/actuator`,
+  baseURL: apiBaseOrigin ? `${apiBaseOrigin}/actuator` : '/actuator',
   timeout: 30000,
 });
 

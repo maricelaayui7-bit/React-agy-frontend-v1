@@ -5,10 +5,11 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const backendUrl = (env.VITE_API_BASE_URL || '')
+  const rawTarget = (env.VITE_BACKEND_URL || env.VITE_API_BASE_URL || '')
     .trim()
     .replace(/\/+$/, '')
     .replace(/\/api$/i, '');
+  const backendUrl = /^https?:\/\//i.test(rawTarget) ? rawTarget : '';
 
   return {
     plugins: [

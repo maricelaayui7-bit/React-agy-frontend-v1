@@ -26,8 +26,8 @@ Repositorio remoto: [`React-agy-frontend-v1`](https://github.com/maricelaayui7-b
 - 🍪 **Seguridad Robusta con HttpOnly Cookies y Proxy Vercel/Vite**:
   - El token JWT se almacena exclusivamente en cookies `HttpOnly` gestionadas por el backend.
   - El frontend utiliza Axios configurado con `withCredentials: true` y normalización de errores/respuestas (`src/api/client.ts`, `src/api/auth.api.ts`).
-  - En desarrollo y producción, `src/api/client.ts` lee directamente `VITE_API_BASE_URL` desde `.env` / `.env.production` como origen de `apiClient` y `actuatorClient`.
-  - Si se usa el proxy de Vite en desarrollo (`/api` y `/actuator` &rarr; `VITE_API_BASE_URL`) o el proxy serverless de Vercel (`api/proxy.js`), ambos permanecen configurados como soporte opcional.
+  - En desarrollo local, `src/api/client.ts` lee `VITE_API_BASE_URL` desde `.env` (`http://localhost:8080`).
+  - En producción (Vercel), `.env.production` fija `VITE_API_BASE_URL=/` y enruta `/api/*` y `/actuator/*` por `api/proxy.js` hacia `https://spring-agy-backend-v1-j0y8.onrender.com` (mismo origen, sin CORS y con cookies `HttpOnly`).
 
 ---
 
@@ -35,8 +35,8 @@ Repositorio remoto: [`React-agy-frontend-v1`](https://github.com/maricelaayui7-b
 
 ### 1. Variables de entorno (`.env`, `.env.example`, `.env.production`)
 Configura en `.env` (puedes tomar `.env.example` como plantilla) o en las variables de entorno de Vercel:
-- `VITE_API_BASE_URL=http://localhost:8080` en `.env` (desarrollo local).
-- `VITE_API_BASE_URL=https://spring-agy-backend-v1-joy8.onrender.com` en `.env.production` (producción).
+- `VITE_API_BASE_URL=http://localhost:8080` en `.env` (desarrollo local directo al backend).
+- `VITE_API_BASE_URL=/`, `VITE_BACKEND_URL=https://spring-agy-backend-v1-j0y8.onrender.com` y `BACKEND_URL=https://spring-agy-backend-v1-j0y8.onrender.com` en `.env.production` (enruta por `api/proxy.js` en Vercel).
 
 ### 2. Iniciar el Backend Spring Boot (`3-spring-api`)
 En una terminal:

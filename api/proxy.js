@@ -1,15 +1,26 @@
-const DEFAULT_BACKEND_URL = 'https://spring-agy-backend-v1-joy8.onrender.com';
+const DEFAULT_BACKEND_URL = 'https://spring-agy-backend-v1-j0y8.onrender.com';
 
-function resolveBackendOrigin() {
-  const raw =
-    process.env.BACKEND_URL ||
-    process.env.VITE_BACKEND_URL ||
-    process.env.VITE_API_BASE_URL ||
-    DEFAULT_BACKEND_URL;
-  return raw
+function normalizeOrigin(url) {
+  return (url || '')
     .trim()
     .replace(/\/+$/, '')
     .replace(/\/api$/i, '');
+}
+
+function resolveBackendOrigin() {
+  const candidates = [
+    process.env.BACKEND_URL,
+    process.env.VITE_BACKEND_URL,
+    process.env.VITE_API_BASE_URL,
+    DEFAULT_BACKEND_URL,
+  ];
+  for (const candidate of candidates) {
+    const normalized = normalizeOrigin(candidate);
+    if (/^https?:\/\//i.test(normalized)) {
+      return normalized;
+    }
+  }
+  return DEFAULT_BACKEND_URL;
 }
 
 async function readRawBody(req) {

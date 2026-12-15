@@ -42,9 +42,9 @@ npm run preview  # Previsualización local del build en dist/
 
 - **Vite (`vite.config.ts`) & Variables de Entorno (`.env`, `.env.example`, `.env.production`, `src/vite-env.d.ts`)**:
   - Plugins: `react()` y `tailwindcss()`.
-  - Servidor en puerto `5173` con proxy opcional hacia `VITE_API_BASE_URL` (`changeOrigin: true`, `secure: false`) para `/api` y `/actuator`.
-  - `.env` y `.env.example` configuran `VITE_API_BASE_URL=http://localhost:8080`; `.env.production` fija `VITE_API_BASE_URL=https://spring-agy-backend-v1-joy8.onrender.com`.
-  - Variable tipada en `src/vite-env.d.ts`: `VITE_API_BASE_URL`. `client.ts` y `vite.config.ts` normalizan barras finales y un posible sufijo `/api`; `client.ts` exige que `VITE_API_BASE_URL` esté definida (sin fallback fijo en código).
+  - Servidor en puerto `5173` con proxy opcional hacia `VITE_BACKEND_URL` / `VITE_API_BASE_URL` (`changeOrigin: true`, `secure: false`) para `/api` y `/actuator`.
+  - `.env` y `.env.example` configuran `VITE_API_BASE_URL=http://localhost:8080`; `.env.production` fija `VITE_API_BASE_URL=/` (proxy Vercel `api/proxy.js`) junto con `VITE_BACKEND_URL=https://spring-agy-backend-v1-j0y8.onrender.com` y `BACKEND_URL=https://spring-agy-backend-v1-j0y8.onrender.com`.
+  - Variables tipadas en `src/vite-env.d.ts`: `VITE_API_BASE_URL` y `VITE_BACKEND_URL`. `client.ts`, `vite.config.ts` y `api/proxy.js` normalizan barras finales y un posible sufijo `/api`; `client.ts` exige que `VITE_API_BASE_URL` esté definida (sin fallback de URL fija en código).
 - **Despliegue y Proxy Serverless en Vercel (`vercel.json`, `api/proxy.js`)**:
   - `vercel.json` configura `maxDuration: 60` para `api/proxy.js`, rewrites de `/api/((?!proxy).*)` y `/actuator/(.*)` hacia `/api/proxy?__proxyPath=...`, y fallback SPA `/((?!api/).*)` hacia `/index.html`.
   - `api/proxy.js` reenvía peticiones al backend configurado en `BACKEND_URL` / `VITE_BACKEND_URL` / `VITE_API_BASE_URL` (por defecto el servicio en Render), preserva cabeceras clave y reescribe `Set-Cookie` eliminando `Domain` (y atributos HTTPS en entornos locales HTTP).
@@ -82,9 +82,9 @@ Al iniciar `App`, se ejecuta `useAuthStore.checkSession()` y se renderiza `AppLa
 | `*` | `NotFoundPage` | Vista 404 con enlace de retorno a `/` (o redirección a `/login` si no hay sesión). |
 
 ### Endpoints API consumidos (`src/api/`)
-- **`actuatorClient`** (`baseURL`: `${VITE_API_BASE_URL}/actuator`, `timeout: 30000`):
+- **`actuatorClient`** (`baseURL`: `${VITE_API_BASE_URL}/actuator` en local o `/actuator` vía proxy en producción, `timeout: 30000`):
   - `GET /health` (`authApi.checkHealth`)
-- **`apiClient`** (`baseURL`: `${VITE_API_BASE_URL}/api`, `withCredentials: true`, `timeout: 60000`):
+- **`apiClient`** (`baseURL`: `${VITE_API_BASE_URL}/api` en local o `/api` vía proxy en producción, `withCredentials: true`, `timeout: 60000`):
   - `authApi` (`src/api/auth.api.ts`): `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` (con normalización de roles y usuario).
   - `customerApi` (`src/api/customer.api.ts`): `GET /customers`, `GET /customers/page`, `GET /customers/{id}`, `GET /customers/email/{email}`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}`.
   - `invoiceApi` (`src/api/invoice.api.ts`): `GET /invoices`, `GET /invoices/page`, `GET /invoices/{id}`, `GET /invoices/number/{invoiceNumber}`, `GET /customers/{customerId}/invoices`, `POST /invoices`, `POST /customers/{customerId}/invoices`, `PUT /invoices/{id}`, `PUT /customers/{customerId}/invoices/{invoiceId}`, `DELETE /invoices/{id}`, `DELETE /customers/{customerId}/invoices/{invoiceId}`.
