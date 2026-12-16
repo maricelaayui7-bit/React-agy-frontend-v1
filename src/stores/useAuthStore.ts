@@ -3,6 +3,29 @@ import { authApi } from '../api/auth.api';
 import { extractErrorMessage } from '../api/client';
 import type { LoginRequest, UserDto } from '../types';
 
+const SESSION_HINT_KEY = 'agy_has_session';
+
+function hasSessionHint(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setSessionHint(active: boolean) {
+  try {
+    if (typeof window === 'undefined') return;
+    if (active) {
+      window.localStorage.setItem(SESSION_HINT_KEY, '1');
+    } else {
+      window.localStorage.removeItem(SESSION_HINT_KEY);
+    }
+  } catch {
+    // Ignore storage errors in restricted browsing modes
+  }
+}
+
 interface AuthState {
   user: UserDto | null;
   loading: boolean;
@@ -13,7 +36,7 @@ interface AuthState {
   isUser: boolean;
   login: (credentials: LoginRequest) => Promise<UserDto>;
   logout: () => Promise<void>;
-  checkSession: () => Promise<UserDto | null>;
+  checkSession: (force?: boolean) => Promise<UserDto | null>;
   clearError: () => void;
 }
 
@@ -35,10 +58,20 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAdmin: false,
   isUser: false,
 
-  checkSession: async () => {
+  checkSession: async (force = false) => {
+    if (!force && !hasSessionHint()) {
+      set({
+        user: null,
+        checkingSession: false,
+        ...deriveRoleFlags(null),
+      });
+      return null;
+    }
+
     set({ checkingSession: true });
     try {
       const currentUser = await authApi.getMe();
+      setSessionHint(true);
       set({
         user: currentUser,
         error: null,
@@ -47,6 +80,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       });
       return currentUser;
     } catch {
+      setSessionHint(false);
       set({
         user: null,
         checkingSession: false,
@@ -60,6 +94,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true, error: null });
     try {
       const response = await authApi.login(credentials);
+      setSessionHint(true);
       set({
         user: response.user,
         loading: false,
@@ -81,6 +116,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch {
       // Even if logout fails, clear local state
     } finally {
+      setSessionHint(false);
       set({
         user: null,
         error: null,
