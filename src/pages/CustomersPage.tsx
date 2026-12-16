@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useDeferredValue } from 'react';
+import React, { useState, useEffect, useCallback, useDeferredValue } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Users, UserPlus, RefreshCw, LogIn } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
@@ -10,6 +10,7 @@ import type { CustomerDto } from '../types';
 import { PageHeader } from '../components/PageHeader';
 import { AlertBanner } from '../components/AlertBanner';
 import { SearchInput } from '../components/SearchInput';
+import { Pagination } from '../components/Pagination';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CustomerModal } from '../components/customers/CustomerModal';
 import { CustomersTable } from '../components/customers/CustomersTable';
@@ -25,17 +26,21 @@ export const CustomersPage: React.FC = () => {
   const showToast = useToastStore((s) => s.showToast);
   const {
     customers,
+    totalElements,
+    totalPages,
     loading,
-    fetchCustomers: loadCustomers,
+    fetchCustomersPage,
     createCustomer,
     updateCustomer,
     deleteCustomer,
     clearCustomers,
   } = useCustomerStore(
     useShallow((s) => ({
-      customers: s.customers,
+      customers: s.pagedCustomers,
+      totalElements: s.totalElements,
+      totalPages: s.totalPages,
       loading: s.loading,
-      fetchCustomers: s.fetchCustomers,
+      fetchCustomersPage: s.fetchCustomersPage,
       createCustomer: s.createCustomer,
       updateCustomer: s.updateCustomer,
       deleteCustomer: s.deleteCustomer,
@@ -45,6 +50,9 @@ export const CustomersPage: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState<string>('');
   const deferredSearch = useDeferredValue(searchTerm);
+  const [page, setPage] = useState<number>(0);
+  const [pageSize, setPageSize] = useState<number>(5);
+
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerDto | null>(null);
 
@@ -58,11 +66,16 @@ export const CustomersPage: React.FC = () => {
       return;
     }
     try {
-      await loadCustomers();
+      await fetchCustomersPage({
+        page,
+        size: pageSize,
+        sort: 'id,asc',
+        search: deferredSearch.trim() || undefined,
+      });
     } catch (err) {
       showToast(extractErrorMessage(err), 'error', 'Error al cargar clientes');
     }
-  }, [isAuthenticated, loadCustomers, clearCustomers, showToast]);
+  }, [isAuthenticated, page, pageSize, deferredSearch, fetchCustomersPage, clearCustomers, showToast]);
 
   useEffect(() => {
     fetchCustomers();
@@ -105,6 +118,7 @@ export const CustomersPage: React.FC = () => {
         5000
       );
     }
+    await fetchCustomers();
   };
 
   const handleRequestDelete = useCallback(
@@ -138,6 +152,12 @@ export const CustomersPage: React.FC = () => {
       );
       setConfirmOpen(false);
       setCustomerToDelete(null);
+
+      if (customers.length === 1 && page > 0) {
+        setPage((prev) => prev - 1);
+      } else {
+        await fetchCustomers();
+      }
     } catch (err) {
       showToast(extractErrorMessage(err), 'error', 'Error al eliminar cliente');
     } finally {
@@ -145,20 +165,8 @@ export const CustomersPage: React.FC = () => {
     }
   };
 
-  const filteredCustomers = useMemo(() => {
-    const q = deferredSearch.trim().toLowerCase();
-    if (!q) return customers;
-    return customers.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.lastname.toLowerCase().includes(q) ||
-        c.email.toLowerCase().includes(q) ||
-        (c.phone && c.phone.toLowerCase().includes(q))
-    );
-  }, [customers, deferredSearch]);
-
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6 animate-fadeIn">
       <PageHeader
         icon={Users}
         title="Gestión de Clientes"
@@ -169,7 +177,7 @@ export const CustomersPage: React.FC = () => {
               type="button"
               onClick={fetchCustomers}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-[#14182a] hover:bg-slate-50 dark:hover:bg-[#1a1f36] border border-slate-200 dark:border-slate-700/80 rounded-xl shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw
                 aria-hidden="true"
@@ -182,7 +190,7 @@ export const CustomersPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleOpenCreate}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white text-xs font-bold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white text-xs font-bold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" aria-hidden="true" />
                 <span>Nuevo Cliente</span>
@@ -196,7 +204,7 @@ export const CustomersPage: React.FC = () => {
         <AlertBanner variant="warning" title="Sesión Requerida" className="rounded-2xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span>
-              Inicia sesión desde el Asistente Wizard o la pantalla de Login para consultar los clientes protegidos por Spring Security.
+              Inicia sesión para consultar los clientes protegidos por Spring Security.
             </span>
             <NavLink
               to="/login"
@@ -213,20 +221,23 @@ export const CustomersPage: React.FC = () => {
         </AlertBanner>
       ) : null}
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#0f1322] rounded-2xl border border-slate-200 dark:border-slate-800/90 shadow-xs overflow-hidden transition-colors">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <SearchInput
             value={searchTerm}
-            onChange={setSearchTerm}
+            onChange={(val) => {
+              setSearchTerm(val);
+              setPage(0);
+            }}
             placeholder="Buscar por nombre, apellido, correo o teléfono..."
           />
           <div className="text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
-            Mostrando {filteredCustomers.length} de {customers.length} clientes
+            Mostrando {customers.length} de {totalElements} clientes
           </div>
         </div>
 
         <CustomersTable
-          customers={filteredCustomers}
+          customers={customers}
           loading={loading}
           isAuthenticated={isAuthenticated}
           isAdmin={isAdmin}
@@ -234,6 +245,21 @@ export const CustomersPage: React.FC = () => {
           onEdit={handleOpenEdit}
           onDelete={handleRequestDelete}
         />
+
+        {isAuthenticated && (
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            totalElements={totalElements}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(newSize) => {
+              setPageSize(newSize);
+              setPage(0);
+            }}
+            loading={loading}
+          />
+        )}
       </div>
 
       <CustomerModal

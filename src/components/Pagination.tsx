@@ -75,7 +75,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   return (
     <nav
       aria-label="Paginación de registros"
-      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 transition-colors"
+      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4 bg-white dark:bg-[#0f1322] border-t border-slate-100 dark:border-slate-800/90 text-xs text-slate-600 dark:text-slate-400 transition-colors"
     >
       {/* Informative counter & Page Size selector */}
       <div className="flex flex-wrap items-center gap-3 tabular-nums">
